@@ -38,7 +38,7 @@ export const disciplines: Discipline[] = [
     name: "2D animation",
     metaTitle: "2D animation services for explainers, products and campaigns",
     metaDescription:
-      "2D animation from Keach Studio in Houston: explainer videos, product films, campaign spots and training films, written, designed and animated in-house. Projects start at $5,000.",
+      "2D animation from Keach Studio in Houston: explainer videos, product films, campaign spots and training films. Projects start at $5,000.",
     color: "var(--orange)",
     on: "ink",
     medium: 2,
@@ -144,7 +144,7 @@ export const disciplines: Discipline[] = [
   {
     slug: "product-animation",
     name: "Product animation",
-    metaTitle: "Product animation services: exploded views, cutaways and feature films",
+    metaTitle: "Product animation: exploded views, cutaways and launch films",
     metaDescription:
       "Product animation from Keach Studio in Houston: exploded views, cutaways, assembly sequences and launch films in 3D. Projects start at $5,000.",
     color: "var(--lime)",

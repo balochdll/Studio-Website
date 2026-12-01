@@ -10,6 +10,8 @@ let lenis: Lenis | null = null;
 
 /** Stops the page behind an open menu from scrolling. */
 export function setScrollLocked(locked: boolean) {
+  // Set on the page itself as well: with motion reduced there is no Lenis to stop.
+  document.documentElement.style.overflow = locked ? "hidden" : "";
   if (locked) lenis?.stop();
   else lenis?.start();
 }

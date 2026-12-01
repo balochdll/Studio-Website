@@ -27,6 +27,7 @@ export function DisciplinePage({ slug }: { slug: DisciplineSlug }) {
     description: d.metaDescription,
     provider: {
       "@type": "Organization",
+      "@id": `${site.url}/#organization`,
       name: site.name,
       telephone: site.phone,
       address: { "@type": "PostalAddress", streetAddress: site.address[0], addressLocality: site.city, addressRegion: "TX", postalCode: "77081", addressCountry: "US" },

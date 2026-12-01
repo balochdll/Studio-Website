@@ -8,8 +8,8 @@ import { scene } from "@/lib/scene";
 import { useStage } from "@/lib/useStage";
 
 const STEPS = [
-  { title: "Approach", body: "Seen from above. Each vehicle's path so far is drawn behind it, at the speed the record gives for it." },
-  { title: "Braking", body: "Vehicle A's brake lights come on and its speed falls. The readout shows the figures the animation is built from." },
+  { title: "Approach", body: "Seen from above. Each vehicle's path so far is drawn behind it, at the speed set for this demonstration." },
+  { title: "Braking", body: "Vehicle A's brake lights come on and its speed falls. The readout shows the figures behind each frame." },
   { title: "Point of contact", body: "The frame holds, and the view moves from plan to three-quarter so the positions can be read." },
 ];
 
@@ -56,10 +56,14 @@ export function ScenarioStage() {
     onFrame: (p) => {
       const still = scene.reducedMotion;
       const s = stateAt(still ? CONTACT_TIME : timeAt(p));
-      if (time.current) time.current.textContent = s.t.toFixed(1);
-      if (speedA.current) speedA.current.textContent = String(Math.round(mph(s.a.speed)));
-      if (speedB.current) speedB.current.textContent = String(Math.round(mph(s.b.speed)));
-      if (gap.current) gap.current.textContent = String(Math.round(feet(s.gap)));
+      // Only touch the page when a figure actually changes.
+      const put = (el: HTMLElement | null, text: string) => {
+        if (el && el.textContent !== text) el.textContent = text;
+      };
+      put(time.current, s.t.toFixed(1));
+      put(speedA.current, String(Math.round(mph(s.a.speed))));
+      put(speedB.current, String(Math.round(mph(s.b.speed))));
+      put(gap.current, String(Math.round(feet(s.gap))));
       const index = still ? -1 : phaseAt(p);
       if (index === shown.current) return;
       shown.current = index;

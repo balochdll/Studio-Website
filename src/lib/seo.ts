@@ -41,13 +41,14 @@ export const localBusinessSchema = {
   "@context": "https://schema.org",
   "@type": "ProfessionalService",
   "@id": `${site.url}/#studio`,
+  // The same business as the organisation published on every page.
+  parentOrganization: { "@id": `${site.url}/#organization` },
   name: site.name,
   description: "Animation studio in Houston, Texas: 2D, 3D, motion graphics, cel and product animation.",
   url: `${site.url}/animation-studio-houston`,
   email: site.email,
   telephone: site.phone,
   address,
-  priceRange: `From ${site.startingPrice}`,
 };
 
 /** Every indexable page, for the sitemap. */

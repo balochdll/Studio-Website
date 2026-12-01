@@ -8,15 +8,17 @@ import { SiteCanvas } from "@/components/canvas/SiteCanvas";
 import { site } from "@/content/site";
 import { jsonLd, organizationSchema } from "@/lib/seo";
 
+const HOME_TITLE = "Keach Studio | 2D, 3D and motion graphics animation studio";
 const description =
   "Keach Studio is an animation studio in Houston. 2D, 3D, cel and motion graphics for product teams, agencies, manufacturers and law firms.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
-  title: { default: "Keach Studio | Animation studio in Houston", template: "%s | Keach Studio" },
+  // The canonical address is set per page (see pageMeta), never here, so that the 404 page
+  // and any page that forgets to set one do not claim to be the homepage.
+  title: { default: HOME_TITLE, template: "%s | Keach Studio" },
   description,
-  alternates: { canonical: "/" },
-  openGraph: { title: "Keach Studio | Animation studio in Houston", description, url: "/", siteName: site.name, type: "website", locale: "en_US" },
+  openGraph: { title: HOME_TITLE, description, siteName: site.name, type: "website", locale: "en_US" },
   twitter: { card: "summary_large_image" },
   // Controlled by the launch switch in src/content/site.ts.
   robots: site.launched ? { index: true, follow: true } : { index: false, follow: false },

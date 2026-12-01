@@ -19,7 +19,7 @@ export function Demonstration() {
           </h2>
           <p className="lede mt-5">
             A centrifugal pump, modelled for this site, that comes apart along its shaft and is then cut open to show
-            the impeller. It is the kind of thing we make for manufacturers.
+            the impeller. It is the kind of film manufacturers ask for.
           </p>
           <div className="mt-8">
             <Button href="/industrial-3d-animation">See the demonstration</Button>

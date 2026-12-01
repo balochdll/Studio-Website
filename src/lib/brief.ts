@@ -53,7 +53,8 @@ function text(v: unknown): string {
 
 function oneLine(v: string): boolean {
   // Control characters, line breaks included, have no place in a one-line field.
-  return !/[\u0000-\u001f\u007f]/.test(v);
+  // Includes the Unicode line and paragraph separators, which mail clients show as new lines.
+  return !/[\u0000-\u001f\u007f\u0085\u2028\u2029]/.test(v);
 }
 
 function pick<T extends readonly string[]>(options: T, v: unknown): T[number] | undefined {
@@ -135,6 +136,20 @@ export function validateStep(step: number, input: Record<string, unknown>): Brie
   const out: BriefErrors = {};
   for (const f of fields) if (errors[f]) out[f] = errors[f];
   return out;
+}
+
+/** Subject, recipients and body of the email that carries a brief to the studio. */
+export function buildEmail(b: Brief, opts: { from: string; to: string[]; suspectedSpam: boolean }) {
+  const buyer = BUYERS.find((x) => x.id === b.buyer);
+  return {
+    from: opts.from,
+    to: opts.to,
+    reply_to: b.email,
+    // A brief that tripped the hidden-field trap is still delivered, marked, in case a real
+    // person's browser filled the field in for them.
+    subject: `${opts.suspectedSpam ? "[Suspected spam] " : ""}New project brief: ${buyer?.who ?? "Website"} (${b.budget})`,
+    text: briefToText(b),
+  };
 }
 
 /** The brief as plain text, for the email to the studio and for the fallback email link. */

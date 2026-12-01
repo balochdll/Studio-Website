@@ -119,7 +119,7 @@ export function PalmBurst() {
   const sketchLines = useRef<(Line2 | null)[]>([]);
   const guides = useRef<Group>(null);
   const trunkMesh = useRef<Mesh>(null);
-  const state = useRef({ age: 0, clock: 0, frame: -1, px: 0, py: 0, side: 1, kinetic: 0, explode: 0 });
+  const state = useRef({ age: 0, clock: 0, frame: -1, px: 0, py: 0, side: 1, kinetic: 0, explode: 0, wasActive: false });
 
   const blades = useMemo(() => buildFronds().map(makeBlade), []);
   const trunk = useMemo(() => makeTrunk(), []);
@@ -144,7 +144,10 @@ export function PalmBurst() {
     if (!g) return;
     const hero = scene.hero;
     g.visible = hero.active;
-    if (!hero.active) return;
+    if (!hero.active) {
+      state.current.wasActive = false;
+      return;
+    }
 
     const s = state.current;
     // Count time in small steps so one slow frame cannot skip the entrance.
@@ -165,9 +168,12 @@ export function PalmBurst() {
     // Same breakpoint as the CSS, so the scene and the copy change layout together.
     const narrow = canvasSize.width < 768;
     const size = narrow ? viewport.width * 0.4 : Math.min(viewport.height * 0.36, viewport.width * 0.2);
-    s.side = MathUtils.damp(s.side, scene.burst.side, 4, dt);
-    s.kinetic = still ? 0 : MathUtils.damp(s.kinetic, scene.burst.kinetic, 5, dt);
-    s.explode = MathUtils.damp(s.explode, scene.burst.explode, 5, dt);
+    // On arrival, or with motion reduced, take the section's settings at once: no slide in from old values.
+    const snap = still || !s.wasActive;
+    s.wasActive = true;
+    s.side = snap ? scene.burst.side : MathUtils.damp(s.side, scene.burst.side, 4, dt);
+    s.kinetic = still ? 0 : snap ? scene.burst.kinetic : MathUtils.damp(s.kinetic, scene.burst.kinetic, 5, dt);
+    s.explode = snap ? scene.burst.explode : MathUtils.damp(s.explode, scene.burst.explode, 5, dt);
     const x = narrow ? viewport.width * 0.14 : viewport.width * 0.23 * s.side;
     const y = (narrow ? viewport.height * 0.24 : viewport.height * 0.1) - hero.offset * viewport.height;
     s.px = MathUtils.damp(s.px, still ? 0 : scene.pointer.x, 4, dt);

@@ -18,9 +18,11 @@ export function MobileMenu() {
 
   const close = () => dialog.current?.close();
 
-  // Arriving on a new page closes the menu.
+  // Arriving on a new page closes the menu, and leaving the page never leaves scrolling locked.
   useEffect(() => {
     dialog.current?.close();
+    setScrollLocked(false);
+    return () => setScrollLocked(false);
   }, [pathname]);
 
   return (

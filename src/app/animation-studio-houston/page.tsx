@@ -8,7 +8,7 @@ import { TransitionLink } from "@/components/transition/TransitionLink";
 import { DisciplineHero } from "@/components/discipline/DisciplineHero";
 
 export const metadata = pageMeta({
-  title: "Animation studio in Houston, Texas",
+  title: "Houston animation studio: 2D, 3D and motion graphics",
   description:
     "Keach Studio is an animation studio in Houston, Texas, making 2D, 3D, motion graphics and cel animation for companies in Houston, across the United States and abroad.",
   path: "/animation-studio-houston",
@@ -17,7 +17,7 @@ export const metadata = pageMeta({
 const mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${site.address.join(", ")}`)}`;
 
 const questions = [
-  { q: "Do you only work with Houston companies?", a: "No. The studio is in Houston and works with clients across the United States and abroad. Most projects run entirely by call, email and shared review links." },
+  { q: "Do you only work with Houston companies?", a: "No. The studio is in Houston and works with clients across the United States and abroad." },
   { q: "What kinds of animation does the studio make?", a: "2D animation, 3D animation, motion graphics, hand-drawn cel and character animation, and product animation. We do not do stop motion." },
   { q: "What does a project cost?", a: `Projects start at ${site.startingPrice}. You get a fixed price before any work begins.` },
 ];

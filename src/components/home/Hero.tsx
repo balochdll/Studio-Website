@@ -23,6 +23,7 @@ export function Hero() {
   const frame = useRef<HTMLSpanElement>(null);
   const intro = useRef({ age: 0, last: 0 });
   const shown = useRef(-1);
+  const shownFrame = useRef(-1);
 
   useStage("hero", {
     section,
@@ -45,7 +46,11 @@ export function Hero() {
         shown.current = index;
         if (medium.current) medium.current.textContent = MEDIA[index];
       }
-      if (frame.current) frame.current.textContent = String(Math.round(p * 24) + 1).padStart(3, "0");
+      const count = Math.round(p * 24) + 1;
+      if (count !== shownFrame.current && frame.current) {
+        shownFrame.current = count;
+        frame.current.textContent = String(count).padStart(3, "0");
+      }
     },
   });
 

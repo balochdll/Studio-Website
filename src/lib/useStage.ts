@@ -14,12 +14,12 @@ type Options = {
 };
 
 /** Stages currently near the viewport, per scene. Two sections may share one scene. */
-const near: Record<StageKey, Set<symbol>> = { hero: new Set(), machine: new Set(), scenario: new Set() };
+const near: Record<StageKey, Map<symbol, number>> = { hero: new Map(), machine: new Map(), scenario: new Map() };
 
 /**
  * Connects a sticky DOM stage to its 3D scene: scroll progress, position and
- * visibility. Several stages can drive the same scene; only the one near the
- * viewport writes to it.
+ * visibility. Several stages can drive the same scene; the one with most of
+ * itself on screen writes to it.
  */
 export function useStage(key: StageKey, { section, stage, onFrame }: Options) {
   useEffect(() => {
@@ -46,10 +46,15 @@ export function useStage(key: StageKey, { section, stage, onFrame }: Options) {
       const rect = stageEl.getBoundingClientRect();
       const vh = window.innerHeight || 1;
       if (rect.bottom > -vh * 0.25 && rect.top < vh * 1.25) {
-        near[key].add(id);
-        scene[key].offset = rect.top / vh;
-        scene[key].progress = scroll;
-        onFrame?.(scroll);
+        const visible = Math.max(0, Math.min(rect.bottom, vh) - Math.max(rect.top, 0));
+        near[key].set(id, visible);
+        let most = 0;
+        for (const v of near[key].values()) most = Math.max(most, v);
+        if (visible >= most) {
+          scene[key].offset = rect.top / vh;
+          scene[key].progress = scroll;
+          onFrame?.(scroll);
+        }
       } else {
         near[key].delete(id);
       }

@@ -29,15 +29,41 @@ test("every redirect lands on a page that exists", async ({ request }) => {
   }
 });
 
-test("before launch, search engines are turned away everywhere", async ({ page, request }) => {
+test("before launch, crawlers may look but every response says not to index", async ({ request }) => {
   expect(site.launched).toBe(false);
   const robots = await (await request.get("/robots.txt")).text();
-  expect(robots).toMatch(/Disallow: \/\s*$/m);
+  // Crawlers must be able to fetch pages, or they never see the "noindex" instruction.
+  expect(robots).not.toMatch(/Disallow: \/\s*$/m);
   expect(robots).not.toContain("Sitemap:");
-  for (const path of ["/", "/3d-animation", "/animation-studio-houston"]) {
+  for (const path of [...paths, "/opengraph-image", "/llms.txt", "/not-a-page"]) {
+    const res = await request.get(path);
+    expect([path, res.headers()["x-robots-tag"]]).toEqual([path, "noindex, nofollow"]);
+  }
+});
+
+test("no two pages share a title or a description, and none is too long for a search result", async ({ page }) => {
+  test.setTimeout(120_000);
+  const titles = new Map<string, string>();
+  const descriptions = new Map<string, string>();
+  for (const path of paths) {
     await page.goto(path);
+    const title = await page.title();
+    const description = (await page.locator('meta[name="description"]').getAttribute("content")) ?? "";
+    expect([path, titles.get(title)]).toEqual([path, undefined]);
+    titles.set(title, path);
+    if (path !== "/") {
+      expect([path, descriptions.get(description)]).toEqual([path, undefined]);
+      descriptions.set(description, path);
+    }
+    expect([path, title.length <= 75]).toEqual([path, true]);
+    expect([path, description.length >= 50 && description.length <= 180]).toEqual([path, true]);
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
   }
+});
+
+test("a missing page does not claim to be the homepage", async ({ page }) => {
+  await page.goto("/not-a-page");
+  await expect(page.locator('link[rel="canonical"]')).toHaveCount(0);
 });
 
 test("the sitemap lists every page once, with full addresses", async ({ request }) => {

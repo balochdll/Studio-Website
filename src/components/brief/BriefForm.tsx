@@ -34,7 +34,10 @@ type Values = {
 const EMPTY: Values = { buyer: "", need: "", cad: "", firm: "", purpose: "", neededBy: "", timeline: "", budget: "", name: "", email: "", company: "", phone: "", nda: false, website: "" };
 const STEPS = ["What you need", "The details", "Timing and budget", "How to reach you"];
 
-type Status = { kind: "editing" } | { kind: "sending" } | { kind: "sent" } | { kind: "failed"; mailto: string };
+type Status = { kind: "editing" } | { kind: "sending" } | { kind: "sent" } | { kind: "failed"; mailto: string; text: string };
+
+/** Email links longer than this are cut short by some mail programs, so the body is trimmed to fit. */
+const MAILTO_BODY_LIMIT = 1400;
 
 function Field({ label, hint, error, children }: { label: string; hint?: string; error?: string; children: (ids: { id: string; describedBy?: string }) => ReactNode }) {
   const id = useId();
@@ -60,8 +63,9 @@ function Field({ label, hint, error, children }: { label: string; hint?: string;
 }
 
 function Choices({ legend, name, options, value, onChange, error }: { legend: string; name: string; options: readonly { value: string; label: string; note?: string }[]; value: string; onChange: (v: string) => void; error?: string }) {
+  const id = useId();
   return (
-    <fieldset className="grid gap-3">
+    <fieldset className="grid gap-3" aria-describedby={error ? `${id}-error` : undefined} data-invalid={error ? true : undefined}>
       <legend className="mb-3 font-semibold">{legend}</legend>
       {options.map((o) => (
         <label key={o.value} className="choice">
@@ -73,7 +77,7 @@ function Choices({ legend, name, options, value, onChange, error }: { legend: st
         </label>
       ))}
       {error && (
-        <p className="small font-semibold" role="alert">
+        <p id={`${id}-error`} className="small font-semibold" role="alert">
           {error}
         </p>
       )}
@@ -105,14 +109,20 @@ export function BriefForm() {
   const [errors, setErrors] = useState<BriefErrors>({});
   const [status, setStatus] = useState<Status>({ kind: "editing" });
   const heading = useRef<HTMLHeadingElement>(null);
+  const form = useRef<HTMLFormElement>(null);
+  const [copied, setCopied] = useState(false);
 
   const set = <K extends keyof Values>(key: K, v: Values[K]) => setValues((old) => ({ ...old, [key]: v }));
   const focusHeading = () => requestAnimationFrame(() => heading.current?.focus());
 
+  /** Moves focus to the first field with a problem, so the error is read out and easy to fix. */
+  const focusFirstError = () =>
+    requestAnimationFrame(() => form.current?.querySelector<HTMLElement>('[aria-invalid="true"], fieldset[data-invalid] input')?.focus());
+
   function next() {
     const found = validateStep(step, values);
     setErrors(found);
-    if (Object.keys(found).length) return;
+    if (Object.keys(found).length) return focusFirstError();
     setStep((s) => s + 1);
     focusHeading();
   }
@@ -129,15 +139,18 @@ export function BriefForm() {
     const result = validateBrief(values);
     if (!result.ok) {
       setErrors(result.errors);
-      return;
+      return focusFirstError();
     }
+    if (status.kind === "sending") return;
     setStatus({ kind: "sending" });
-    const mailto = `mailto:${site.briefRecipients.join(",")}?subject=${encodeURIComponent("Project brief")}&body=${encodeURIComponent(briefToText(result.brief))}`;
+    const text = briefToText(result.brief);
+    const body = text.length > MAILTO_BODY_LIMIT ? `${text.slice(0, MAILTO_BODY_LIMIT)}\n\n[The rest of the brief was too long for an email link. Please paste it in from the form.]` : text;
+    const mailto = `mailto:${site.briefRecipients.join(",")}?subject=${encodeURIComponent("Project brief")}&body=${encodeURIComponent(body)}`;
     try {
       const res = await fetch("/api/brief", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(values) });
-      setStatus(res.ok ? { kind: "sent" } : { kind: "failed", mailto });
+      setStatus(res.ok ? { kind: "sent" } : { kind: "failed", mailto, text });
     } catch {
-      setStatus({ kind: "failed", mailto });
+      setStatus({ kind: "failed", mailto, text });
     }
     focusHeading();
   }
@@ -149,6 +162,22 @@ export function BriefForm() {
           Brief sent
         </h2>
         <p className="lede">Thank you, {values.name}. Your brief has gone to the studio and a reply will come to {values.email}.</p>
+        <div>
+          <button
+            type="button"
+            className="btn btn-secondary"
+            onClick={() => {
+              setValues(EMPTY);
+              setChose(true);
+              setStep(0);
+              setErrors({});
+              setStatus({ kind: "editing" });
+              focusHeading();
+            }}
+          >
+            Send another brief
+          </button>
+        </div>
       </div>
     );
   }
@@ -159,15 +188,42 @@ export function BriefForm() {
         <h2 ref={heading} tabIndex={-1} className="display display-lg outline-none">
           The brief did not send
         </h2>
-        <p className="lede">Nothing is lost. Use the button below to send the same brief from your own email, or call {site.phone}.</p>
+        <p className="lede">Nothing is lost. Send the same brief from your own email with the button below, or copy it, or call {site.phone}.</p>
         <div className="flex flex-wrap gap-3">
           <a className="btn btn-primary" href={status.mailto}>
             Send the brief by email
           </a>
-          <button type="button" className="btn btn-secondary" onClick={() => setStatus({ kind: "editing" })}>
+          <button
+            type="button"
+            className="btn btn-secondary"
+            onClick={async () => {
+              try {
+                await navigator.clipboard.writeText(status.text);
+                setCopied(true);
+              } catch {
+                setCopied(false);
+              }
+            }}
+          >
+            {copied ? "Copied" : "Copy the brief"}
+          </button>
+          <button
+            type="button"
+            className="btn btn-secondary"
+            onClick={() => {
+              setStatus({ kind: "editing" });
+              setCopied(false);
+              focusHeading();
+            }}
+          >
             Go back to the form
           </button>
         </div>
+        <label className="grid gap-2">
+          <span className="font-semibold">Your brief, to copy if the email button does not open</span>
+          <textarea readOnly className="field min-h-[12rem]" value={status.text} data-brief-text />
+        </label>
+        <p className="small">Send it to {site.briefRecipients.join(" and ")}.</p>
       </div>
     );
   }
@@ -175,9 +231,9 @@ export function BriefForm() {
   const sending = status.kind === "sending";
 
   return (
-    <form onSubmit={submit} noValidate className="grid gap-8" data-brief="editing">
+    <form ref={form} onSubmit={submit} noValidate className="grid gap-8" data-brief="editing">
       <div>
-        <p className="small tabular font-semibold">
+        <p className="small tabular font-semibold" aria-live="polite">
           Step {step + 1} of {STEPS.length}
         </p>
         <h2 ref={heading} tabIndex={-1} className="display display-lg mt-2 outline-none">
@@ -216,7 +272,7 @@ export function BriefForm() {
               </Field>
               <Choices legend="What is the animation for?" name="purpose" value={values.purpose} onChange={(v) => set("purpose", v)} error={errors.purpose} options={LEGAL_PURPOSES.map((c) => ({ value: c, label: c }))} />
               <Field label="Date it is needed by" hint="Optional. Do not include anything confidential in this form." error={errors.neededBy}>
-                {({ id, describedBy }) => <input id={id} type="date" aria-describedby={describedBy} className={input} value={values.neededBy} onChange={(e) => set("neededBy", e.target.value)} />}
+                {({ id, describedBy }) => <input id={id} type="date" aria-describedby={describedBy} aria-invalid={!!errors.neededBy} className={input} value={values.neededBy} onChange={(e) => set("neededBy", e.target.value)} />}
               </Field>
             </>
           )}
@@ -254,8 +310,8 @@ export function BriefForm() {
           {/* Hidden from people; automated form-fillers complete it and are discarded. */}
           <div aria-hidden className="absolute left-[-200vw] h-0 w-0 overflow-hidden">
             <label>
-              Website
-              <input tabIndex={-1} autoComplete="off" value={values.website} onChange={(e) => set("website", e.target.value)} />
+              Leave this field empty
+              <input tabIndex={-1} autoComplete="off" name="kx-leave-empty" value={values.website} onChange={(e) => set("website", e.target.value)} />
             </label>
           </div>
         </>

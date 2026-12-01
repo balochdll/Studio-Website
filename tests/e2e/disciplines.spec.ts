@@ -51,6 +51,17 @@ test("the homepage disciplines link to their pages", async ({ page }) => {
   for (const d of disciplines) await expect(page.locator(`section:has(#disciplines-title) a[href="/${d.slug}"]`)).toHaveCount(1);
 });
 
+test("with reduced motion a discipline page is fully readable", async ({ browser }) => {
+  const ctx = await browser.newContext({ reducedMotion: "reduce" });
+  const page = await ctx.newPage();
+  await page.goto("/product-animation");
+  await expect(page.locator("h1")).toBeVisible();
+  expect(await page.locator("h1").evaluate((el) => el.children.length)).toBe(0);
+  await expect(page.getByRole("heading", { name: "What it is good for" })).toBeVisible();
+  await expect(page.locator("main").getByRole("link", { name: "Start a project" }).first()).toBeVisible();
+  await ctx.close();
+});
+
 test("without WebGL a discipline page shows the still artwork and its heading @nowebgl", async ({ page }) => {
   await page.goto("/3d-animation");
   await expect(page.locator(".static-burst")).toBeVisible();
@@ -79,6 +90,33 @@ test.describe("phone menu", () => {
     await expect(page).toHaveURL(/product-animation/);
     await expect(page.getByRole("dialog", { name: "Menu" })).toBeHidden();
     await expect(page.locator("h1:visible")).toContainText("Product animation", { timeout: 8000 });
+  });
+
+  test("closing the menu returns focus to its button and lets the page scroll again", async ({ page }) => {
+    await page.goto("/");
+    const button = page.getByRole("button", { name: "Menu" });
+    const overflow = () => page.evaluate(() => document.documentElement.style.overflow);
+    await button.click();
+    expect(await overflow()).toBe("hidden");
+    await page.getByRole("dialog", { name: "Menu" }).getByRole("button", { name: "Close" }).click();
+    await expect(button).toBeFocused();
+    expect(await overflow()).toBe("");
+    // Leaving through a link must release it too.
+    await button.click();
+    await page.getByRole("dialog", { name: "Menu" }).locator('a[href="/3d-animation"]').click();
+    await expect(page).toHaveURL(/3d-animation/);
+    expect(await overflow()).toBe("");
+  });
+
+  test("with reduced motion the page behind an open menu cannot scroll", async ({ browser }) => {
+    const ctx = await browser.newContext({ reducedMotion: "reduce", viewport: { width: 390, height: 844 } });
+    const page = await ctx.newPage();
+    await page.goto("/");
+    await page.getByRole("button", { name: "Menu" }).click();
+    expect(await page.evaluate(() => document.documentElement.style.overflow)).toBe("hidden");
+    await page.keyboard.press("Escape");
+    expect(await page.evaluate(() => document.documentElement.style.overflow)).toBe("");
+    await ctx.close();
   });
 
   test("the menu button is not shown on wide screens", async ({ page }) => {

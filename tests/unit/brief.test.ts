@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { briefToText, validateBrief, validateStep, TIMELINES } from "@/lib/brief";
+import { briefToText, buildEmail, validateBrief, validateStep, TIMELINES } from "@/lib/brief";
 import { budgetBands } from "@/content/site";
 
 const good = {
@@ -95,6 +95,34 @@ describe("briefToText", () => {
     const text = briefToText(r.brief);
     for (const part of ["Dana Reyes", "dana@example.com", "Reyes Law", "Trial", budgetBands[0], "NDA requested: yes", good.need]) {
       expect(text).toContain(part);
+    }
+  });
+});
+
+describe("buildEmail", () => {
+  const ok = validateBrief({ ...good, buyer: "legal", firm: "Reyes Law", purpose: "Trial" });
+  if (!ok.ok) throw new Error("fixture invalid");
+
+  it("addresses the studio, with replies going to the enquirer", () => {
+    const mail = buildEmail(ok.brief, { from: "site@example.com", to: ["a@example.com", "b@example.com"], suspectedSpam: false });
+    expect(mail.to).toEqual(["a@example.com", "b@example.com"]);
+    expect(mail.from).toBe("site@example.com");
+    expect(mail.reply_to).toBe("dana@example.com");
+    expect(mail.subject).toBe(`New project brief: Law firms (${budgetBands[0]})`);
+    expect(mail.text).toContain("Reyes Law");
+  });
+
+  it("marks a brief that tripped the hidden field instead of dropping it", () => {
+    const mail = buildEmail(ok.brief, { from: "site@example.com", to: ["a@example.com"], suspectedSpam: true });
+    expect(mail.subject.startsWith("[Suspected spam] ")).toBe(true);
+  });
+});
+
+describe("one-line fields", () => {
+  it("refuse Unicode line separators as well as ordinary line breaks", () => {
+    for (const ch of ["\u2028", "\u2029", "\u0085", "\n", "\r"]) {
+      const r = validateBrief({ ...good, company: `Example${ch}Co` });
+      expect([JSON.stringify(ch), r.ok]).toEqual([JSON.stringify(ch), false]);
     }
   });
 });
