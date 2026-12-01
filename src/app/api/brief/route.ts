@@ -1,27 +1,16 @@
 import { buildEmail, validateBrief } from "@/lib/brief";
 import { site } from "@/content/site";
+import { createLimiter } from "@/lib/rateLimit";
 
 const MAX_BYTES = 20_000;
 const SEND_TIMEOUT_MS = 10_000;
 /** At most this many briefs from one address in each window. */
 const RATE_LIMIT = 5;
 const RATE_WINDOW_MS = 10 * 60 * 1000;
+const MAX_TRACKED = 5000;
 
-// Kept in memory, so it is per server instance: a brake on casual flooding,
-// not a guarantee. A shared store is needed for a hard limit.
-const recent = new Map<string, number[]>();
-
-function allowed(ip: string, now: number): boolean {
-  const times = (recent.get(ip) ?? []).filter((t) => now - t < RATE_WINDOW_MS);
-  if (times.length >= RATE_LIMIT) {
-    recent.set(ip, times);
-    return false;
-  }
-  times.push(now);
-  recent.set(ip, times);
-  if (recent.size > 5000) for (const [k, v] of recent) if (v.every((t) => now - t >= RATE_WINDOW_MS)) recent.delete(k);
-  return true;
-}
+// A brake on casual flooding, per server instance. See src/lib/rateLimit.ts.
+const limiter = createLimiter({ limit: RATE_LIMIT, windowMs: RATE_WINDOW_MS, maxTracked: MAX_TRACKED });
 
 function recipients(): string[] {
   const fromEnv = process.env.BRIEF_RECIPIENTS?.split(",").map((s) => s.trim()).filter(Boolean);
@@ -62,7 +51,6 @@ export async function POST(request: Request) {
     return Response.json({ error: "unsupported" }, { status: 415 });
   }
   const origin = request.headers.get("origin");
-  const host = request.headers.get("x-forwarded-host") ?? request.headers.get("host");
   if (origin) {
     let originHost = "";
     try {
@@ -70,7 +58,14 @@ export async function POST(request: Request) {
     } catch {
       /* treated as a mismatch below */
     }
-    if (originHost !== host) return Response.json({ error: "forbidden" }, { status: 403 });
+    // Behind a proxy the address the visitor used may be in any of these, so accept a match with any.
+    const ours = [
+      request.headers.get("x-forwarded-host")?.split(",")[0]?.trim(),
+      request.headers.get("host"),
+      new URL(site.url).host,
+      `www.${new URL(site.url).host}`,
+    ];
+    if (!ours.includes(originHost)) return Response.json({ error: "forbidden" }, { status: 403 });
   }
 
   const raw = await readLimited(request);
@@ -86,8 +81,11 @@ export async function POST(request: Request) {
   const result = validateBrief(body);
   if (!result.ok) return Response.json({ error: "invalid", fields: result.errors }, { status: 400 });
 
-  const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
-  if (!allowed(ip, Date.now())) return Response.json({ error: "too_many" }, { status: 429 });
+  // The visitor's address as reported by the host's proxy. It can be forged by a determined
+  // sender, so this is a brake, not a wall. If the host reports no address, nobody is limited:
+  // putting every visitor in one shared bucket would block real enquiries.
+  const ip = request.headers.get("x-real-ip")?.trim() || request.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
+  if (ip && !limiter.allowed(ip, Date.now())) return Response.json({ error: "too_many" }, { status: 429 });
 
   const key = process.env.RESEND_API_KEY;
   const from = process.env.BRIEF_FROM;

@@ -9,7 +9,7 @@ export function Header() {
       <TransitionLink
         href="/"
         aria-label="Keach Studio, home"
-        className="pointer-events-auto rounded-2xl bg-paper/85 px-3 py-2 backdrop-blur-md"
+        className="pointer-events-auto rounded-2xl bg-paper/85 px-3 py-2 backdrop-blur-md max-sm:px-2"
       >
         <Logo />
       </TransitionLink>
@@ -19,7 +19,10 @@ export function Header() {
       >
         <ul className="hidden items-center lg:flex">
           <li>
-            <TransitionLink href="/services" className="block rounded-full px-4 py-2.5 text-[0.9375rem] font-medium hover:bg-ink hover:text-paper">
+            <TransitionLink
+              href="/services"
+              className="block rounded-full px-4 py-2.5 text-[0.9375rem] font-medium hover:bg-ink hover:text-paper"
+            >
               Services
             </TransitionLink>
           </li>
@@ -36,12 +39,15 @@ export function Header() {
           ))}
         </ul>
         <MobileMenu />
-        <TransitionLink
-          href="/start-a-project"
-          className="btn btn-primary !min-h-[2.75rem] !px-5 text-[0.9375rem]"
-        >
-          Start a project
-        </TransitionLink>
+        {/* On the very narrowest phones there is only room for the menu, which holds this link too. */}
+        <span className="max-[349px]:hidden">
+          <TransitionLink
+            href="/start-a-project"
+            className="btn btn-primary !min-h-[2.75rem] !px-5 text-[0.9375rem] max-sm:!px-3.5 max-sm:text-[0.875rem]"
+          >
+            Start a project
+          </TransitionLink>
+        </span>
       </nav>
     </header>
   );

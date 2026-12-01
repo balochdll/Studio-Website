@@ -2,9 +2,9 @@ export const site = {
   name: "Keach Studio",
   url: "https://keachstudio.com",
   /**
-   * The launch switch. While false, every page asks search engines not to index
-   * it and robots.txt turns crawlers away. Set to true on the day the new site
-   * replaces the old one, and not before.
+   * The launch switch. While false, every page and every response tells search
+   * engines not to index it, and robots.txt lists no sitemap. Set to true on the
+   * day the new site replaces the old one, and not before.
    */
   launched: false,
   /** Interim number: the studio plans a dedicated line. */

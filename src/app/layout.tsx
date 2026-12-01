@@ -6,11 +6,9 @@ import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { SiteCanvas } from "@/components/canvas/SiteCanvas";
 import { site } from "@/content/site";
-import { jsonLd, organizationSchema } from "@/lib/seo";
+import { HOME_DESCRIPTION, HOME_TITLE, jsonLd, organizationSchema } from "@/lib/seo";
 
-const HOME_TITLE = "Keach Studio | 2D, 3D and motion graphics animation studio";
-const description =
-  "Keach Studio is an animation studio in Houston. 2D, 3D, cel and motion graphics for product teams, agencies, manufacturers and law firms.";
+const description = HOME_DESCRIPTION;
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
@@ -29,6 +27,13 @@ export const viewport: Viewport = { themeColor: "#f1f5f7" };
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en" data-canvas="pending" data-transition="idle">
+      <head>
+        {/* With scripts off there is no 3D and no scroll animation: every pinned stage becomes
+            an ordinary section showing its still artwork and all of its text. */}
+        <noscript>
+          <style>{`.stage-runway,.machine{height:auto!important}.stage-still,.machine-still,.static-burst{display:block!important}.stage-step,.machine-step{opacity:1!important}.stage-step p,.machine-step p{display:block!important}.stage-copy,.machine-copy{padding-top:2rem!important}.machine-live{display:none!important}`}</style>
+        </noscript>
+      </head>
       <body>
         <a
           href="#content"

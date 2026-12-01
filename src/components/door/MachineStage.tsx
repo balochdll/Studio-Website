@@ -36,7 +36,7 @@ export function MachineStage() {
   });
 
   return (
-    <section ref={section} className="machine on-ink relative bg-ink text-paper motion-safe:h-[380svh]" aria-labelledby="machine-title">
+    <section ref={section} data-demo="machine" className="machine on-ink relative bg-ink text-paper motion-safe:h-[380svh]" aria-labelledby="machine-title">
       <div ref={stage} className="sticky top-0 z-10 flex min-h-[100svh] flex-col justify-end overflow-hidden md:justify-center">
         <div data-machine-still className="machine-still wrap pt-28 text-teal md:absolute md:right-0 md:top-1/2 md:w-1/2 md:-translate-y-1/2 md:pt-0">
           <DoorGlyph slug="industrial-3d-animation" />

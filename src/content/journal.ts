@@ -31,7 +31,7 @@ export const articles: Article[] = [
       {
         heading: "Length",
         paragraphs: [
-          "Animation is made second by second, so a two-minute film is close to twice the work of a one-minute film. The cheapest saving on any project is a tighter script. Most explainers do their job in sixty to ninety seconds.",
+          "Animation is made second by second, so a longer film is more work, though not in exact proportion: the design and modelling done at the start are shared across the whole film. The cheapest saving on any project is a tighter script.",
         ],
       },
       {
@@ -41,7 +41,7 @@ export const articles: Article[] = [
           "Motion graphics: type, icons and shapes.",
           "2D animation with designed scenes and simple characters.",
           "3D animation, where everything on screen has to be modelled, textured, lit and rendered.",
-          "Hand-drawn cel animation, where every frame is a new drawing.",
+          "Hand-drawn cel animation, where the movement is redrawn many times a second.",
         ],
       },
       {
@@ -53,13 +53,13 @@ export const articles: Article[] = [
       {
         heading: "Voice, music and versions",
         paragraphs: [
-          "A professional voice-over, licensed or composed music, subtitles, translations and cut-downs for social channels each add a little. They are worth listing up front so the price covers them.",
+          "A professional voice-over, licensed or composed music, subtitles, translations and cut-downs for social channels all add to the price, and translated or re-cut versions can add a good deal. List them up front so the price covers them.",
         ],
       },
       {
         heading: "Changes after approval",
         paragraphs: [
-          "Changing the script after animation has started means redoing finished work. That is why each stage ends with an approval: it is much cheaper to change words on a page or sketches on a storyboard than moving pictures.",
+          "Changing the script after animation has started means redoing finished work. It is much cheaper to change words on a page or sketches on a storyboard than moving pictures, which is why it pays to approve each stage before the next begins.",
         ],
       },
       {
@@ -143,7 +143,7 @@ export const articles: Article[] = [
       {
         heading: "Choose 3D when the subject is a thing",
         paragraphs: [
-          "If people need to understand an object, how it is built, how its parts move, what happens inside it, then 3D shows it honestly from any angle. This is why manufacturers and engineers nearly always need 3D.",
+          "If people need to understand an object, how it is built, how its parts move, what happens inside it, then 3D shows it honestly from any angle. This is why manufacturers and engineers often need 3D.",
         ],
       },
       {
@@ -194,9 +194,9 @@ export const articles: Article[] = [
         ],
       },
       {
-        heading: "Every element has a source",
+        heading: "What each element is based on",
         paragraphs: [
-          "As we build the animation we keep a list of what each element is based on: which measurement set a distance, which report gave a speed, which photograph a vehicle's colour. Anything that is illustrative, such as a generic background, is marked as such.",
+          "As we build the animation we keep a list of what each element is based on: which measurement set a distance, which report gave a speed, which photograph a vehicle's colour. Anything generic and not taken from the record, such as a plain background, is listed as that.",
         ],
       },
       {
@@ -208,7 +208,7 @@ export const articles: Article[] = [
       {
         heading: "Whether it is admitted is the court's decision",
         paragraphs: [
-          "No studio can promise that an animation will be admitted. What we can do is make it easier for you and your expert to lay the foundation, by keeping the animation faithful to the testimony it illustrates and by documenting where everything came from.",
+          "No studio can promise that an animation will be admitted. What we can do is keep the animation faithful to the testimony it illustrates, and document where everything in it came from, so that you and your expert can explain what it is based on.",
         ],
       },
       {

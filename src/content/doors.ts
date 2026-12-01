@@ -127,7 +127,7 @@ const allDoors: Door[] = [
       { title: "Revise as the case moves", body: "When an opinion changes, the animation changes with it, and the source list is updated." },
     ],
     questions: [
-      { q: "Will the animation be admitted?", a: "That is the court's decision and we cannot promise it. We help by documenting what each part of the animation is based on, so you and your expert can lay the foundation." },
+      { q: "Will the animation be admitted?", a: "That is the court's decision and we cannot promise it. We help by documenting what each part of the animation is based on, so you and your expert can explain it." },
       { q: "Is this a simulation?", a: "No. We make illustrative animation: a picture of what a witness or expert describes. A simulation is an engineering calculation. If your expert produces one, we can visualise its output." },
       { q: "Do we need an expert?", a: "For anything that shows how an event happened, plan on one. We work from their measurements and opinions, not our own." },
     ],

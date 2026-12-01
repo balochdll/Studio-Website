@@ -8,7 +8,7 @@ import { TransitionLink } from "@/components/transition/TransitionLink";
 
 export function articleMetadata(slug: string): Metadata {
   const a = getArticle(slug);
-  return a ? pageMeta({ title: a.title, description: a.description, path: `/journal/${a.slug}` }) : {};
+  return a ? pageMeta({ title: a.title, description: a.description, path: `/journal/${a.slug}`, type: "article" }) : {};
 }
 
 const dateText = (iso: string) => new Intl.DateTimeFormat("en-US", { dateStyle: "long", timeZone: "UTC" }).format(new Date(`${iso}T00:00:00Z`));
@@ -22,8 +22,10 @@ export function ArticlePage({ slug }: { slug: string }) {
     headline: a.title,
     description: a.description,
     datePublished: a.published,
-    author: { "@type": "Organization", name: site.name, url: site.url },
-    publisher: { "@type": "Organization", name: site.name, url: site.url },
+    dateModified: a.published,
+    image: `${site.url}/opengraph-image`,
+    author: { "@type": "Organization", "@id": `${site.url}/#organization`, name: site.name, url: site.url },
+    publisher: { "@type": "Organization", "@id": `${site.url}/#organization`, name: site.name, url: site.url },
     mainEntityOfPage: `${site.url}/journal/${a.slug}`,
   };
   return (
@@ -44,11 +46,11 @@ export function ArticlePage({ slug }: { slug: string }) {
         {a.blocks.map((b, i) => (
           <section key={i} className="grid gap-4">
             {b.heading && <h2 className="display display-md">{b.heading}</h2>}
-            {b.paragraphs?.map((p) => <p key={p}>{p}</p>)}
+            {b.paragraphs?.map((p, n) => <p key={n}>{p}</p>)}
             {b.list && (
               <ul className="grid list-disc gap-2 pl-6">
-                {b.list.map((item) => (
-                  <li key={item}>{item}</li>
+                {b.list.map((item, n) => (
+                  <li key={n}>{item}</li>
                 ))}
               </ul>
             )}

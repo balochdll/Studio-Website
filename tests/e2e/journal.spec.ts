@@ -17,6 +17,9 @@ for (const a of articles) {
     const data = JSON.parse((await page.locator('main script[type="application/ld+json"]').textContent()) ?? "{}");
     expect(data["@type"]).toBe("Article");
     expect(data.headline).toBe(a.title);
+    expect(data.datePublished).toBe(a.published);
+    expect(data.mainEntityOfPage).toBe(`https://keachstudio.com/journal/${a.slug}`);
+    await expect(page.locator('meta[property="og:type"]')).toHaveAttribute("content", "article");
     for (const r of a.related) expect([r.href, (await request.get(r.href)).status()]).toEqual([r.href, 200]);
     const text = (await page.locator("main").innerText()).toLowerCase();
     for (const banned of ["guarantee", "court-admissible", "win your case", "award", "trusted by", "% of"]) expect(text).not.toContain(banned);

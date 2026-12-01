@@ -24,7 +24,7 @@ Four studio demonstrations, each labelled "Studio demonstration" and made in cod
 
 ## To launch (developer)
 
-1. **Host it.** Any Node 22 host that runs Next.js 16. Vercel is the simplest.
+1. **Host it.** Any host that runs Next.js 16 on Node 22 or later (`engines` in `package.json`). Vercel is the simplest.
 2. **Turn on email for the brief form.** Create a Resend account, verify a sending domain, then set two environment variables:
    - `RESEND_API_KEY`
    - `BRIEF_FROM`, for example `Keach Studio website <briefs@keachstudio.com>`
@@ -53,14 +53,16 @@ Stated because the client confirmed it: projects start at $5,000; a fixed price 
 
 Stated on the strength of the old site and the client's wish to sell globally, and worth a second look: "works with clients across the United States and abroad".
 
-Draft process descriptions the client has not reviewed line by line: the four "How it runs" steps on each buyer page, the process section on the homepage, and the legal article's account of working from the record with the retained expert.
+Draft process descriptions the client has not reviewed line by line: the four "How it runs" steps on each buyer page, the process section on the homepage, and all four journal articles. The cost and time articles describe working in approved stages; the legal article describes working from the record with the retained expert and keeping a list of what each element is based on. Check that each describes how the studio really works.
 
 Nothing on the site claims past clients, results, awards, review ratings, guarantees or admissibility. Keep it that way: add proof only when it is real.
 
 ## Known limits
 
 - **Not seen on a real graphics card.** Everything was checked in software rendering. Check the 3D scenes for smoothness on a real laptop and phone before launch.
-- **The brief form's rate limit is per server instance** (5 briefs per address in 10 minutes, held in memory). It slows casual flooding. For a hard limit use a shared store, or put the endpoint behind a bot check.
+- **The brief form's rate limit is a brake, not a wall.** It allows 5 briefs per address in 10 minutes, is held in memory per server instance, and relies on the address the host's proxy reports (`x-real-ip` or `x-forwarded-for`), which a determined sender can forge. If the host reports no address, nobody is limited. For a hard limit use a shared store, or put the endpoint behind a bot check.
+- **Journal dates are fixed at 1 December 2026** in `src/content/journal.ts`. Update them to the real publication date at launch.
+- **With scripts turned off** the site shows still artwork and all its text, with no 3D or scroll animation.
 - **No Work or Lab page.** Old `/portfolio` links go to the homepage as a temporary redirect.
 - **The old blog's one article was not carried over.** Its three addresses redirect to the journal temporarily.
 - **Old addresses with a trailing slash take two hops** to reach their new page.
@@ -78,7 +80,7 @@ npm test
 npm run e2e
 ```
 
-Unit tests cover the geometry, the brief validation and email, and the demonstration maths. Browser tests cover every page, the form, redirects, search settings, reduced motion, phones, and browsers without 3D. Two independent code reviews were carried out and their findings fixed; the last pieces added after the second review (the journal and the final two demonstrations) have tests but were not part of either review.
+Unit tests cover the geometry, the brief validation and email, and the demonstration maths. Browser tests cover every page, the form, redirects, search settings, reduced motion, phones, and browsers without 3D. Three independent code reviews were carried out, covering everything in the repository, and their findings were fixed.
 
 ## Documents
 

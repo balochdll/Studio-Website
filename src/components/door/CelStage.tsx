@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
 import { DemoLabel } from "@/components/ui/DemoLabel";
 import { bounceFrames, FRAME_COUNT, GROUND } from "@/lib/bounce";
 
@@ -25,23 +25,39 @@ export function CelStage() {
   const [choice, setChoice] = useState<boolean | null>(null);
   const [frame, setFrame] = useState(0);
   const [onion, setOnion] = useState(true);
+  const [onScreen, setOnScreen] = useState(false);
+  const root = useRef<HTMLElement>(null);
+  // Next keeps the previous page in the document, hidden. Fixed ids would then exist twice,
+  // and the visible drawing would pick up the hidden copy's filter.
+  const uid = useId();
+  const filterId = `${uid}-boil`;
+  const titleId = `${uid}-title`;
   // Plays by default, unless the visitor has asked for reduced motion. Their own choice always wins.
   const playing = choice ?? !reduced;
 
+  // Only run while the drawing can be seen.
   useEffect(() => {
-    if (!playing) return;
+    const el = root.current;
+    if (!el) return;
+    const observer = new IntersectionObserver(([entry]) => setOnScreen(entry.isIntersecting));
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (!playing || !onScreen) return;
     const id = setInterval(() => setFrame((f) => (f + 1) % FRAME_COUNT), 1000 / DRAWINGS_PER_SECOND);
     return () => clearInterval(id);
-  }, [playing]);
+  }, [playing, onScreen]);
 
   const current = FRAMES[frame];
 
   return (
-    <section className="above bg-paper-2" aria-labelledby="cel-title">
+    <section ref={root} data-demo="cel" className="above bg-paper-2" aria-labelledby={titleId}>
       <div className="wrap grid items-center gap-10 py-24 md:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)] md:py-32">
         <div className="grid gap-5">
           <DemoLabel className="w-fit" />
-          <h2 id="cel-title" className="display display-lg">
+          <h2 id={titleId} className="display display-lg">
             Twelve drawings, one second
           </h2>
           <p className="lede">
@@ -53,10 +69,10 @@ export function CelStage() {
             second, with the line redrawn slightly differently each time.
           </p>
           <div className="flex flex-wrap items-center gap-3">
-            <button type="button" className="btn btn-primary" onClick={() => setChoice(!playing)} aria-pressed={playing}>
+            <button type="button" className="btn btn-primary" onClick={() => setChoice(!playing)}>
               {playing ? "Pause" : "Play"}
             </button>
-            <button type="button" className="btn btn-secondary" onClick={() => setOnion((v) => !v)} aria-pressed={onion}>
+            <button type="button" className="btn btn-secondary" onClick={() => setOnion((v) => !v)}>
               {onion ? "Hide the other drawings" : "Show all twelve drawings"}
             </button>
           </div>
@@ -70,7 +86,7 @@ export function CelStage() {
           <svg viewBox="0 0 600 300" className="h-auto w-full" role="img" aria-label="A ball bouncing in an arc from left to right, drawn as twelve separate frames">
             <defs>
               {/* Sized in drawing units: a filter sized relative to a flat line has no height and hides it. */}
-              <filter id="cel-boil" filterUnits="userSpaceOnUse" x="0" y="0" width="600" height="300">
+              <filter id={filterId} filterUnits="userSpaceOnUse" x="0" y="0" width="600" height="300">
                 <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="1" seed={frame + 1} result="noise" />
                 <feDisplacementMap in="SourceGraphic" in2="noise" scale="5" />
               </filter>
@@ -81,7 +97,7 @@ export function CelStage() {
               <circle cx="300" cy="285" r="6" />
               <rect x="346" y="280" width="28" height="10" rx="5" />
             </g>
-            <g filter="url(#cel-boil)">
+            <g filter={`url(#${filterId})`}>
               <path d={`M30 ${GROUND} H570`} fill="none" stroke="var(--ink)" strokeWidth="3" strokeLinecap="round" />
             </g>
             {onion &&
@@ -90,7 +106,7 @@ export function CelStage() {
                   <ellipse key={i} cx={f.x} cy={f.y} rx={f.radius * f.scaleX} ry={f.radius * f.scaleY} fill="none" stroke="var(--blue-pencil)" strokeWidth="1.5" />
                 ),
               )}
-            <g filter="url(#cel-boil)">
+            <g filter={`url(#${filterId})`}>
               <ellipse
                 data-cel-ball
                 cx={current.x}

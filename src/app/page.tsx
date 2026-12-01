@@ -3,11 +3,9 @@ import { Doors } from "@/components/home/Doors";
 import { Disciplines } from "@/components/home/Disciplines";
 import { Process } from "@/components/home/Process";
 import { Close, Cost, Demonstration, Questions, Studio } from "@/components/home/Sections";
+import { HOME_DESCRIPTION, HOME_TITLE, pageMeta } from "@/lib/seo";
 
-export const metadata = {
-  alternates: { canonical: "/" },
-  openGraph: { url: "/", images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: "Keach Studio: an animation studio in Houston" }] },
-};
+export const metadata = pageMeta({ title: HOME_TITLE, description: HOME_DESCRIPTION, path: "/", absoluteTitle: true });
 
 /**
  * Homepage, in the order set by the design: hero, the four doors, disciplines,

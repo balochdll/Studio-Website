@@ -55,7 +55,7 @@ export function Hero() {
   });
 
   return (
-    <section ref={section} className="relative h-[100svh] motion-safe:h-[240svh]">
+    <section ref={section} className="stage-runway relative h-[100svh] motion-safe:h-[240svh]">
       <div ref={stage} className="sticky top-0 z-10 flex h-[100svh] flex-col justify-end overflow-hidden">
         <div className="static-burst absolute right-[6vw] top-[14svh] text-ink max-md:right-[2vw] max-md:top-[12svh]">
           <PalmMark size={300} className="h-auto w-[44vw] max-w-[420px] md:w-[30vw]" />

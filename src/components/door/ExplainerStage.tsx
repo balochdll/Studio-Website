@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef } from "react";
+import { useId, useRef } from "react";
 import { DemoLabel } from "@/components/ui/DemoLabel";
 import { gsap, prefersReducedMotion, registerMotion, useGSAP } from "@/lib/motion";
 
@@ -24,17 +24,21 @@ const MESSAGES = [
 
 /**
  * A three-line explainer for a made-up scheduling app, played by scrolling.
- * The markup is the finished picture; motion only ever adds the journey to it,
- * so with motion reduced or scripts off the visitor sees the end result.
+ * The markup is the finished picture. The scroll runway, the dimmed lines and
+ * the journey are added only once the animation starts, so with motion reduced
+ * or scripts off the visitor gets one ordinary section showing the end result.
  */
 export function ExplainerStage() {
   const section = useRef<HTMLElement>(null);
   const lines = useRef<(HTMLLIElement | null)[]>([]);
+  const titleId = `${useId()}-title`;
 
   useGSAP(
     () => {
       registerMotion();
       if (prefersReducedMotion()) return;
+      // The long scroll runway and the dimmed lines only apply once the animation is really running.
+      section.current?.setAttribute("data-animated", "true");
       const mark = (index: number) => lines.current.forEach((el, i) => el?.setAttribute("data-current", String(i === index)));
       mark(0);
       const tl = gsap.timeline({
@@ -59,12 +63,13 @@ export function ExplainerStage() {
   );
 
   return (
-    <section ref={section} className="relative bg-paper-2 motion-safe:h-[320svh]" aria-labelledby="explainer-title">
+    <section ref={section} data-demo="explainer" className="group relative bg-paper-2 data-[animated=true]:h-[320svh]" aria-labelledby={titleId}>
       <div className="sticky top-0 z-10 flex min-h-[100svh] items-center">
-        <div className="wrap grid w-full items-center gap-10 py-24 md:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
-          <div className="grid gap-5">
+        {/* On phones the picture comes first and the copy is tightened, so both fit one screen while pinned. */}
+        <div className="wrap grid w-full items-center gap-5 py-20 md:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] md:gap-10 md:py-24">
+          <div className="grid gap-4 max-md:order-2 md:gap-5">
             <DemoLabel className="w-fit" />
-            <h2 id="explainer-title" className="display display-lg">
+            <h2 id={titleId} className="display display-md md:text-[clamp(2.4rem,5.6vw,5.25rem)] md:leading-[0.92]">
               Scroll through a three-line explainer
             </h2>
             <ol className="grid gap-3">
@@ -75,16 +80,16 @@ export function ExplainerStage() {
                     lines.current[i] = el;
                   }}
                   data-current={false}
-                  className="border-l-[3px] border-ink/20 pl-4 text-[1.25rem] leading-snug opacity-60 transition-[opacity,border-color] duration-300 data-[current=true]:border-ink data-[current=true]:opacity-100 motion-reduce:opacity-100"
+                  className="border-l-[3px] border-ink/20 pl-4 text-[1.0625rem] leading-snug transition-[opacity,border-color] duration-300 group-data-[animated=true]:opacity-60 data-[current=true]:border-ink data-[current=true]:!opacity-100 md:text-[1.25rem]"
                 >
                   {line}
                 </li>
               ))}
             </ol>
-            <p className="small max-w-[44ch]">The scheduling app in this sequence is made up. A real explainer starts from your script and your product.</p>
+            <p className="small max-w-[44ch] max-md:text-[0.8125rem]">The scheduling app in this sequence is made up. A real explainer starts from your script and your product.</p>
           </div>
 
-          <svg viewBox="0 0 600 400" className="h-auto w-full overflow-visible" role="img" aria-label="Scattered messages slide into the squares of a calendar, and a tick appears">
+          <svg viewBox="0 0 600 400" className="mx-auto h-auto max-h-[34svh] w-full overflow-visible max-md:order-1 md:max-h-none" role="img" aria-label="Scattered messages slide into the squares of a calendar, and a tick appears">
             <g data-grid>
               <rect x={GRID.x - 14} y={GRID.y - 44} width={GRID.cols * CELL + 28} height={GRID.rows * CELL + 58} rx="14" fill="#fff" stroke="var(--ink)" strokeWidth="3" />
               {Array.from({ length: GRID.cols }, (_, c) => (

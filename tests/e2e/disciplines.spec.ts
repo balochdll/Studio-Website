@@ -119,6 +119,21 @@ test.describe("phone menu", () => {
     await ctx.close();
   });
 
+  for (const width of [320, 360, 375]) {
+    test(`the header fits a ${width}px-wide phone with nothing cut off`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 667 });
+      await page.goto("/");
+      for (const el of [page.locator("header a").first(), page.getByRole("button", { name: "Menu" }), page.locator("header").getByRole("link", { name: "Start a project" })]) {
+        if (!(await el.isVisible())) continue; // hidden at this width
+        const box = (await el.boundingBox())!;
+        expect(box.x).toBeGreaterThanOrEqual(0);
+        expect(box.x + box.width).toBeLessThanOrEqual(width);
+      }
+      // The menu is always there, and it always offers the brief.
+      await expect(page.getByRole("button", { name: "Menu" })).toBeVisible();
+    });
+  }
+
   test("the menu button is not shown on wide screens", async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto("/");

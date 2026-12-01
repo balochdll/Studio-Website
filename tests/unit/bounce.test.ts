@@ -34,6 +34,17 @@ describe("bounceFrames", () => {
     for (const f of frames) expect(f.y + f.radius * f.scaleY).toBeLessThanOrEqual(GROUND + 1e-6);
   });
 
+  it("lands on the last frame, and restarts close to the ground so the loop does not jump in height", () => {
+    expect(frames[FRAME_COUNT - 1].contact).toBe(true);
+    const landing = frames[FRAME_COUNT - 1];
+    const restart = frames[0];
+    const previous = frames[FRAME_COUNT - 2];
+    // The step across the loop point is no bigger than the largest step inside the arc.
+    const steps = frames.slice(1, FRAME_COUNT - 1).map((f, i) => Math.abs(f.y - frames[i].y));
+    expect(Math.abs(restart.y - landing.y)).toBeLessThanOrEqual(Math.max(...steps) * 1.5);
+    expect(Math.abs(landing.y - previous.y)).toBeLessThanOrEqual(Math.max(...steps) * 1.5);
+  });
+
   it("travels left to right across the frame", () => {
     for (let i = 1; i < frames.length; i++) expect(frames[i].x).toBeGreaterThan(frames[i - 1].x);
   });

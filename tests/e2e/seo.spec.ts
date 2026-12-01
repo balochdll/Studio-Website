@@ -79,6 +79,7 @@ for (const path of paths) {
     expect(res?.status()).toBe(200);
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", `${site.url}${path === "/" ? "" : path}`);
     await expect(page.locator('meta[property="og:title"]')).toHaveAttribute("content", /.+/);
+    await expect(page.locator('meta[property="og:site_name"]')).toHaveAttribute("content", "Keach Studio");
     await expect(page.locator('meta[property="og:image"]')).toHaveAttribute("content", /opengraph-image/);
     const org = JSON.parse((await page.locator('script[data-schema="organization"]').textContent()) ?? "{}");
     expect(org["@type"]).toBe("Organization");

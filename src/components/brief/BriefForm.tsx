@@ -295,7 +295,7 @@ export function BriefForm() {
             {({ id, describedBy }) => <input id={id} type="email" aria-describedby={describedBy} aria-invalid={!!errors.email} className={input} value={values.email} onChange={(e) => set("email", e.target.value)} autoComplete="email" />}
           </Field>
           <Field label="Company" hint="Optional" error={errors.company}>
-            {({ id, describedBy }) => <input id={id} aria-describedby={describedBy} className={input} value={values.company} onChange={(e) => set("company", e.target.value)} autoComplete="organization" />}
+            {({ id, describedBy }) => <input id={id} aria-describedby={describedBy} aria-invalid={!!errors.company} className={input} value={values.company} onChange={(e) => set("company", e.target.value)} autoComplete="organization" />}
           </Field>
           <Field label="Phone" hint="Optional" error={errors.phone}>
             {({ id, describedBy }) => <input id={id} type="tel" aria-describedby={describedBy} aria-invalid={!!errors.phone} className={input} value={values.phone} onChange={(e) => set("phone", e.target.value)} autoComplete="tel" />}

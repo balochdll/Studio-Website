@@ -31,7 +31,7 @@ export function MobileMenu() {
       <span className="lg:hidden">
         <button
           type="button"
-          className="btn btn-secondary !min-h-[2.75rem] !px-5 text-[0.9375rem]"
+          className="btn btn-secondary !min-h-[2.75rem] !px-5 text-[0.9375rem] max-sm:!px-3.5 max-sm:text-[0.875rem]"
           aria-haspopup="dialog"
           onClick={() => {
             dialog.current?.showModal();

@@ -1,16 +1,21 @@
 import type { Metadata } from "next";
 import { site } from "@/content/site";
 
+export const HOME_TITLE = "Keach Studio | 2D, 3D and motion graphics animation studio";
+export const HOME_DESCRIPTION =
+  "Keach Studio is an animation studio in Houston. 2D, 3D, cel and motion graphics for product teams, agencies, manufacturers and law firms.";
+
 const SHARE_IMAGE = { url: "/opengraph-image", width: 1200, height: 630, alt: "Keach Studio: an animation studio in Houston" };
 
 /** Title, description, canonical address and sharing data for one page. */
-export function pageMeta({ title, description, path }: { title: string; description: string; path: string }): Metadata {
+export function pageMeta({ title, description, path, type = "website", absoluteTitle = false }: { title: string; description: string; path: string; type?: "website" | "article"; absoluteTitle?: boolean }): Metadata {
   return {
-    title,
+    // `absoluteTitle` is for the homepage, whose title already names the studio.
+    title: absoluteTitle ? { absolute: title } : title,
     description,
     alternates: { canonical: path },
     // A page that sets its own sharing data must name the image itself: it is not inherited.
-    openGraph: { title, description, url: path, siteName: site.name, type: "website", locale: "en_US", images: [SHARE_IMAGE] },
+    openGraph: { title, description, url: path, siteName: site.name, type, locale: "en_US", images: [SHARE_IMAGE] },
     twitter: { card: "summary_large_image", title, description, images: [SHARE_IMAGE.url] },
   };
 }

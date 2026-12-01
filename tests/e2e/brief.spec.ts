@@ -88,6 +88,16 @@ test("the endpoint only accepts JSON from this site's own pages", async ({ reque
   expect(foreign.status()).toBe(403);
 });
 
+test("the endpoint accepts this site's own pages when it sits behind a proxy", async ({ request }) => {
+  const viaProxy = await request.post("/api/brief", {
+    data: good,
+    headers: { Origin: "https://preview.example", "X-Forwarded-Host": "preview.example, internal.host", ...from("203.0.113.5") },
+  });
+  expect(viaProxy.status()).toBe(503); // past the origin check, as far as "not configured"
+  const live = await request.post("/api/brief", { data: good, headers: { Origin: "https://keachstudio.com", ...from("203.0.113.5") } });
+  expect(live.status()).toBe(503);
+});
+
 test("one address cannot flood the inbox", async ({ request }) => {
   const statuses: number[] = [];
   for (let i = 0; i < 7; i++) statuses.push((await request.post("/api/brief", { data: good, headers: from("203.0.113.3") })).status());
