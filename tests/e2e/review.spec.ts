@@ -38,6 +38,7 @@ test("a click while the next page is still loading is not lost", async ({ page }
   await expect(page).toHaveURL(/legal-animation/, { timeout: 3500 });
   await expect(page.locator("html")).toHaveAttribute("data-transition", "idle", { timeout: 3500 });
   await expect(page.locator("h1:visible")).toContainText("Legal animation");
+  await expect(page.locator("html")).not.toHaveAttribute("data-transition-rescued", "true");
 });
 
 test.describe("reduced motion", () => {

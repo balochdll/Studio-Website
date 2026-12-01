@@ -56,6 +56,12 @@ export function TransitionProvider({ children }: { children: ReactNode }) {
       .to(panels().reverse(), { yPercent: -105, duration: 0.6, ease: "power3.inOut", stagger: 0.06 });
   }, []);
 
+  /** Last resort if a page never arrives: clear the wipe, and leave a mark that tests can see. */
+  const rescue = useCallback(() => {
+    document.documentElement.dataset.transitionRescued = "true";
+    reveal();
+  }, [reveal]);
+
   const cover = useCallback(() => {
     registerMotion();
     setState("covering");
@@ -74,11 +80,11 @@ export function TransitionProvider({ children }: { children: ReactNode }) {
           if (!target) return reveal();
           waitingFor.current = target.href;
           router.push(target.href);
-          safety.current = setTimeout(reveal, SAFETY_MS);
+          safety.current = setTimeout(rescue, SAFETY_MS);
         },
       })
       .to(all, { yPercent: 0, duration: 0.55, ease: "power3.inOut", stagger: 0.07 });
-  }, [reveal, router]);
+  }, [rescue, reveal, router]);
 
   const go = useCallback(
     (href: string, color?: string) => {
@@ -93,7 +99,7 @@ export function TransitionProvider({ children }: { children: ReactNode }) {
         waitingFor.current = href;
         router.push(href);
         if (safety.current) clearTimeout(safety.current);
-        safety.current = setTimeout(reveal, SAFETY_MS);
+        safety.current = setTimeout(rescue, SAFETY_MS);
         return;
       }
       pending.current = { href, color };
@@ -106,7 +112,7 @@ export function TransitionProvider({ children }: { children: ReactNode }) {
       }
       cover();
     },
-    [cover, reveal, router],
+    [cover, rescue, router],
   );
 
   // The new route has rendered: clear the wipe.
