@@ -1,0 +1,76 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { getArticle } from "@/content/journal";
+import { site } from "@/content/site";
+import { jsonLd, pageMeta } from "@/lib/seo";
+import { Button } from "@/components/ui/Button";
+import { TransitionLink } from "@/components/transition/TransitionLink";
+
+export function articleMetadata(slug: string): Metadata {
+  const a = getArticle(slug);
+  return a ? pageMeta({ title: a.title, description: a.description, path: `/journal/${a.slug}` }) : {};
+}
+
+const dateText = (iso: string) => new Intl.DateTimeFormat("en-US", { dateStyle: "long", timeZone: "UTC" }).format(new Date(`${iso}T00:00:00Z`));
+
+export function ArticlePage({ slug }: { slug: string }) {
+  const a = getArticle(slug);
+  if (!a) notFound();
+  const schema = {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    headline: a.title,
+    description: a.description,
+    datePublished: a.published,
+    author: { "@type": "Organization", name: site.name, url: site.url },
+    publisher: { "@type": "Organization", name: site.name, url: site.url },
+    mainEntityOfPage: `${site.url}/journal/${a.slug}`,
+  };
+  return (
+    <article className="above bg-paper">
+      <header className="wrap pb-10 pt-36 md:pt-44">
+        <p className="small font-semibold">
+          <TransitionLink href="/journal" className="link">
+            Journal
+          </TransitionLink>
+        </p>
+        <h1 className="display display-lg mt-4 max-w-[18ch]">{a.title}</h1>
+        <p className="small mt-5">
+          <time dateTime={a.published}>{dateText(a.published)}</time>
+        </p>
+      </header>
+      <div className="wrap grid gap-10 pb-24 text-[1.125rem] leading-[1.6] md:max-w-[46rem]">
+        <p className="lede !max-w-none">{a.intro}</p>
+        {a.blocks.map((b, i) => (
+          <section key={i} className="grid gap-4">
+            {b.heading && <h2 className="display display-md">{b.heading}</h2>}
+            {b.paragraphs?.map((p) => <p key={p}>{p}</p>)}
+            {b.list && (
+              <ul className="grid list-disc gap-2 pl-6">
+                {b.list.map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+              </ul>
+            )}
+          </section>
+        ))}
+        <aside className="grid gap-4 border-t-[3px] border-ink pt-8">
+          <h2 className="display display-md">Read next</h2>
+          <ul className="grid gap-2">
+            {a.related.map((r) => (
+              <li key={r.href}>
+                <TransitionLink href={r.href} className="link">
+                  {r.label}
+                </TransitionLink>
+              </li>
+            ))}
+          </ul>
+          <div className="pt-2">
+            <Button href="/start-a-project">Start a project</Button>
+          </div>
+        </aside>
+      </div>
+      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(schema)} />
+    </article>
+  );
+}

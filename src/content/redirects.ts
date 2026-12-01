@@ -3,8 +3,8 @@
  * from the old site's navigation and sitemaps on 1 December 2026.
  *
  * `permanent: true` is used only where the new page is a real replacement.
- * The old portfolio and blog have no replacement yet (the Work page and the
- * journal are not built), so those are temporary and should be revisited.
+ * The old portfolio has no replacement yet (the Work page is not built), and
+ * the old blog's one article was not carried over, so those are temporary.
  */
 export type SiteRedirect = { source: string; destination: string; permanent: boolean; note?: string };
 
@@ -16,10 +16,10 @@ export const redirects: SiteRedirect[] = [
   { source: "/services/3d-animation", destination: "/3d-animation", permanent: true },
   { source: "/services/motion-graphic", destination: "/motion-graphics", permanent: true },
   { source: "/portfolio", destination: "/", permanent: false, note: "Point at the Work page once it exists." },
-  { source: "/blogs", destination: "/", permanent: false, note: "Point at the journal once it exists." },
-  { source: "/31-best-animation-ads-you-need-to-see-in-2025", destination: "/", permanent: false, note: "The old site's only article. Migrate or retire it when the journal is built." },
-  { source: "/31-best-animation-ads-you-need-to-see-in-2025-duplicate-4082", destination: "/", permanent: false, note: "Duplicate of the article above." },
-  { source: "/31-best-animation-ads-you-need-to-see-in-2025-duplicate-4082-2", destination: "/", permanent: false, note: "Duplicate of the article above." },
-  { source: "/category/:slug*", destination: "/", permanent: false },
-  { source: "/author/:slug*", destination: "/", permanent: false },
+  { source: "/blogs", destination: "/journal", permanent: true },
+  { source: "/31-best-animation-ads-you-need-to-see-in-2025", destination: "/journal", permanent: false, note: "The old site's only article, not carried over. Make permanent once the client confirms it is retired." },
+  { source: "/31-best-animation-ads-you-need-to-see-in-2025-duplicate-4082", destination: "/journal", permanent: false, note: "Duplicate of the article above." },
+  { source: "/31-best-animation-ads-you-need-to-see-in-2025-duplicate-4082-2", destination: "/journal", permanent: false, note: "Duplicate of the article above." },
+  { source: "/category/:slug*", destination: "/journal", permanent: true },
+  { source: "/author/:slug*", destination: "/journal", permanent: true },
 ];

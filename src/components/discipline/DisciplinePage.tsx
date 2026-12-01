@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/Button";
 import { RevealText } from "@/components/ui/RevealText";
 import { TransitionLink } from "@/components/transition/TransitionLink";
 import { DisciplineHero } from "./DisciplineHero";
+import { CelStage } from "@/components/door/CelStage";
 
 export function disciplineMetadata(slug: DisciplineSlug): Metadata {
   const d = getDiscipline(slug);
@@ -61,6 +62,8 @@ export function DisciplinePage({ slug }: { slug: DisciplineSlug }) {
           </ul>
         </div>
       </section>
+
+      {d.slug === "character-and-cel-animation" && <CelStage />}
 
       <section className="above bg-paper">
         <div className="wrap grid gap-10 py-24 md:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)] md:py-32">

@@ -1,11 +1,12 @@
 import { expect, test } from "@playwright/test";
 import { disciplines } from "../../src/content/disciplines";
 import { doors } from "../../src/content/doors";
+import { articles } from "../../src/content/journal";
 import { redirects } from "../../src/content/redirects";
 import { site } from "../../src/content/site";
 import { sitePaths } from "../../src/lib/seo";
 
-const paths = sitePaths(doors, disciplines);
+const paths = sitePaths(doors, disciplines, articles);
 
 test("old WordPress addresses redirect to their new pages", async ({ request }) => {
   for (const r of redirects.filter((x) => !x.source.includes(":"))) {
@@ -14,7 +15,8 @@ test("old WordPress addresses redirect to their new pages", async ({ request }) 
     expect(res.headers().location).toBe(r.destination);
   }
   const author = await request.get("/author/habib-baloch", { maxRedirects: 0 });
-  expect(author.status()).toBe(307);
+  expect(author.status()).toBe(308);
+  expect(author.headers().location).toBe("/journal");
   // The old site used trailing slashes; those must arrive too.
   const slashed = await request.get("/services/2d-animation/");
   expect(slashed.url()).toMatch(/\/2d-animation$/);

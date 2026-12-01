@@ -20,7 +20,7 @@ export type Door = {
   questions: { q: string; a: string }[];
   /** Phrases the page must never use. Checked by a test. */
   mustNotSay: string[];
-  demo?: "machine" | "scenario";
+  demo?: "machine" | "scenario" | "explainer" | "cel";
   /** Set to false to take the page out of the site and its navigation. */
   published: boolean;
 };
@@ -50,6 +50,7 @@ const allDoors: Door[] = [
       { q: "What does it cost?", a: "Projects start at $5,000. Length, style and the number of scenes move the price. You get a fixed price before work starts." },
     ],
     mustNotSay: ["guarantee", "conversion rate", "ROI"],
+    demo: "explainer",
     published: true,
   },
   {
@@ -77,6 +78,7 @@ const allDoors: Door[] = [
       { q: "What does it cost?", a: "Projects start at $5,000. Send the boards and the deadline and you will get a fixed price." },
     ],
     mustNotSay: ["guarantee", "award-winning", "white-label rate"],
+    demo: "cel",
     published: true,
   },
   {

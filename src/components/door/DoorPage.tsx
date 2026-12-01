@@ -8,6 +8,8 @@ import { RevealText } from "@/components/ui/RevealText";
 import { DoorGlyph } from "@/components/home/DoorGlyph";
 import { MachineStage } from "@/components/door/MachineStage";
 import { ScenarioStage } from "@/components/door/ScenarioStage";
+import { ExplainerStage } from "@/components/door/ExplainerStage";
+import { CelStage } from "@/components/door/CelStage";
 
 const WHO: Record<DoorSlug, string> = {
   "explainer-videos": "explainer",
@@ -53,6 +55,8 @@ export function DoorPage({ slug }: { slug: DoorSlug }) {
 
       {door.demo === "machine" && <MachineStage />}
       {door.demo === "scenario" && <ScenarioStage />}
+      {door.demo === "explainer" && <ExplainerStage />}
+      {door.demo === "cel" && <CelStage />}
 
       <section className="above bg-paper">
         <div className="wrap py-24 md:py-32">

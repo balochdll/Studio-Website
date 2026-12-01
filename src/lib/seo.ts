@@ -51,8 +51,17 @@ export const localBusinessSchema = {
 };
 
 /** Every indexable page, for the sitemap. */
-export function sitePaths(doors: { slug: string }[], disciplines: { slug: string }[]): string[] {
-  return ["/", "/services", ...disciplines.map((d) => `/${d.slug}`), ...doors.map((d) => `/${d.slug}`), "/animation-studio-houston", "/start-a-project"];
+export function sitePaths(doors: { slug: string }[], disciplines: { slug: string }[], articles: { slug: string }[] = []): string[] {
+  return [
+    "/",
+    "/services",
+    ...disciplines.map((d) => `/${d.slug}`),
+    ...doors.map((d) => `/${d.slug}`),
+    "/animation-studio-houston",
+    "/journal",
+    ...articles.map((a) => `/journal/${a.slug}`),
+    "/start-a-project",
+  ];
 }
 
 export function jsonLd(data: unknown): { __html: string } {

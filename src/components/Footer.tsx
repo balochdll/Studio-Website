@@ -54,6 +54,11 @@ export function Footer() {
                 The studio in Houston
               </TransitionLink>
             </li>
+            <li>
+              <TransitionLink href="/journal" className="link">
+                Journal
+              </TransitionLink>
+            </li>
             <li className="pt-2 opacity-80">
               {site.address.map((l) => (
                 <span key={l} className="block">
