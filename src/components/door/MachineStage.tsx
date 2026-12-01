@@ -24,6 +24,7 @@ export function MachineStage() {
   const steps = useRef<(HTMLLIElement | null)[]>([]);
 
   useStage("machine", {
+    unpinnedProgress: 0.62, // held taken apart
     section,
     stage,
     onFrame: (p) => {
@@ -37,16 +38,16 @@ export function MachineStage() {
 
   return (
     <section ref={section} data-demo="machine" className="machine on-ink relative bg-ink text-paper motion-safe:h-[380svh]" aria-labelledby="machine-title">
-      <div ref={stage} className="sticky top-0 z-10 flex min-h-[100svh] flex-col justify-end overflow-hidden md:justify-center">
+      <div ref={stage} className="sticky top-0 z-10 flex min-h-[100svh] flex-col justify-end overflow-hidden md:justify-center md:pt-24 md:pb-6">
         <div data-machine-still className="machine-still wrap pt-28 text-teal md:absolute md:right-0 md:top-1/2 md:w-1/2 md:-translate-y-1/2 md:pt-0">
           <DoorGlyph slug="industrial-3d-animation" />
         </div>
-        <div className="machine-copy wrap above grid gap-6 pb-8 pt-[42svh] md:max-w-[46%] md:pb-0 md:pt-0">
+        <div data-stage-copy="0" data-stage-clear="120" className="machine-copy wrap above grid gap-6 max-md:gap-4 short:gap-3 pb-8 pt-[42svh] md:max-w-[46%] md:pb-0 md:pt-0">
           <DemoLabel className="w-fit text-lime" />
-          <h2 id="machine-title" className="display display-lg">
+          <h2 id="machine-title" className="display display-lg short:!text-[2.25rem]">
             Scroll to take a pump apart
           </h2>
-          <ol className="grid gap-4">
+          <ol className="grid gap-4 short:gap-2">
             {STEPS.map((s, i) => (
               <li
                 key={s.title}
@@ -57,11 +58,12 @@ export function MachineStage() {
                 className="machine-step border-l-2 border-paper/25 pl-4 opacity-70 transition-[opacity,border-color] duration-300 data-[current=true]:border-lime data-[current=true]:opacity-100 motion-reduce:opacity-100"
               >
                 <h3 className="font-semibold">{s.title}</h3>
-                <p className="small max-w-[38ch] max-md:hidden max-md:[[data-current=true]>&]:block motion-reduce:!block">{s.body}</p>
+                <p className="small max-w-[38ch] max-md:hidden max-md:[[data-current=true]>&]:block short:hidden short:[[data-current=true]>&]:block motion-reduce:!block">{s.body}</p>
               </li>
             ))}
           </ol>
-          <div>
+          {/* Left out in a short window, where the pinned screen has no room for it. */}
+          <div className="max-md:hidden short:hidden">
             <h3 className="small font-semibold opacity-70">Parts, in assembly order</h3>
             <ul className="small mt-2 flex flex-wrap gap-x-4 gap-y-1">
               {PUMP_PARTS.map((p) => (
@@ -71,7 +73,7 @@ export function MachineStage() {
           </div>
           <p className="small max-w-[44ch] opacity-80">
             This pump is a generic model made for this page, not a client project.{" "}
-            <span className="machine-live">It is drawn live in your browser.</span>
+            <span className="machine-live max-md:hidden">It is drawn live in your browser.</span>
           </p>
         </div>
       </div>

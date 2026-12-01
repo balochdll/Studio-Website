@@ -31,7 +31,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         {/* With scripts off there is no 3D and no scroll animation: every pinned stage becomes
             an ordinary section showing its still artwork and all of its text. */}
         <noscript>
-          <style>{`.stage-runway,.machine{height:auto!important}.stage-still,.machine-still,.static-burst{display:block!important}.stage-step,.machine-step{opacity:1!important}.stage-step p,.machine-step p{display:block!important}.stage-copy,.machine-copy{padding-top:2rem!important}.machine-live{display:none!important}`}</style>
+          <style>{`.stage-runway,.machine{height:auto!important}.stage-runway>.sticky,.machine>.sticky{position:static!important}.stage-still,.machine-still,.static-burst{display:block!important}.stage-step,.machine-step{opacity:1!important}.stage-step p,.machine-step p{display:block!important}.stage-copy,.machine-copy{padding-top:2rem!important}.machine-live{display:none!important}`}</style>
         </noscript>
       </head>
       <body>

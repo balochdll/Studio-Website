@@ -9,7 +9,8 @@ const readout = async (page: Page) => {
 test("the legal page labels its scenario as a demonstration and as invented", async ({ page }) => {
   await page.goto("/legal-animation");
   await expect(section(page).getByText("Studio demonstration")).toBeVisible();
-  await expect(section(page).getByText("not based on any case")).toBeVisible();
+  // The statement has a shorter wording on phones; whichever one applies must be showing.
+  await expect(section(page).locator("span:visible", { hasText: "not based on any case" })).toHaveCount(1);
 });
 
 test("scrolling plays the scenario: time runs, vehicle A slows, the gap closes", async ({ page }) => {

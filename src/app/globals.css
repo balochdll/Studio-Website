@@ -2,6 +2,10 @@
 @import "@fontsource-variable/bricolage-grotesque/standard.css";
 @import "@fontsource-variable/instrument-sans/standard.css";
 
+/* A wide but short window: a laptop with display scaling, or a browser with toolbars open.
+   Pinned sections have one screen to fit in, so they switch to a compact layout here. */
+@custom-variant short (@media (min-width: 768px) and (max-height: 960px));
+
 :root {
   /* Bases: cool animation paper and a blue-black ink */
   --paper: #f1f5f7;
@@ -98,6 +102,15 @@ body {
 .display-xl {
   /* Also limited by screen height, so a five-line headline never runs under the header */
   font-size: clamp(2.9rem, min(8.4vw, 11.5svh), 8.25rem);
+}
+
+/* The homepage headline shares one pinned screen with its text and buttons, under the header.
+   In a short window it runs wider, on about three lines, and is sized from the height left over. */
+@media (min-width: 768px) and (max-height: 760px) {
+  .hero-title {
+    max-width: 18ch !important;
+    font-size: clamp(2.5rem, min(6vw, calc((100svh - 21.5rem) / 3.1)), 6rem);
+  }
 }
 
 .display-lg {
@@ -261,6 +274,11 @@ html[data-canvas="off"] .machine-step p {
 html[data-canvas="off"] .stage-runway {
   height: auto;
 }
+/* Nothing to pin without the picture. */
+html[data-canvas="off"] .stage-runway > .sticky,
+html[data-canvas="off"] .machine > .sticky {
+  position: static;
+}
 html[data-canvas="off"] .stage-still {
   display: block;
 }
@@ -272,6 +290,45 @@ html[data-canvas="off"] .stage-step {
 }
 html[data-canvas="off"] .stage-step p {
   display: block;
+}
+
+/* A pinned section whose content does not fit one screen is un-pinned by useStage: it becomes
+   an ordinary section, with all its text shown and its picture held on one telling frame.
+   This is the safety net for small phones, phones held sideways and very short windows. */
+[data-unpinned="true"] {
+  height: auto !important;
+}
+/* While useStage measures, every step description is laid out so the longest can be found. */
+[data-measuring="true"] .stage-step p,
+[data-measuring="true"] .machine-step p {
+  display: block !important;
+}
+[data-unpinned="true"] > .sticky {
+  position: static !important;
+  height: auto !important;
+  min-height: 0 !important;
+  overflow: visible !important;
+  padding-bottom: 2rem;
+}
+[data-unpinned="true"] .stage-step,
+[data-unpinned="true"] .machine-step {
+  opacity: 1 !important;
+}
+[data-unpinned="true"] .stage-step p,
+[data-unpinned="true"] .machine-step p {
+  display: block !important;
+}
+@media (min-width: 768px) {
+  /* Beside the picture: just clear the header. */
+  [data-unpinned="true"] > .sticky {
+    padding-top: 5.5rem !important;
+  }
+}
+@media (max-width: 767px) {
+  /* The homepage hero has no built-in room above its text, so leave some for the palm burst. */
+  [data-unpinned="true"] > .hero-stage {
+    padding-top: 40svh !important;
+  }
 }
 
 /* Drawn "on twos": 2D loops step instead of gliding ---------------------- */

@@ -11,6 +11,8 @@ type Options = {
   stage: RefObject<HTMLElement | null>;
   /** Called every frame with the current progress, for DOM that follows the scene. */
   onFrame?: (progress: number) => void;
+  /** The progress to hold when the stage cannot be pinned because its content does not fit one screen. */
+  unpinnedProgress?: number;
 };
 
 /** Stages currently near the viewport, per scene. Two sections may share one scene. */
@@ -21,7 +23,10 @@ const near: Record<StageKey, Map<symbol, number>> = { hero: new Map(), machine: 
  * visibility. Several stages can drive the same scene; the one with most of
  * itself on screen writes to it.
  */
-export function useStage(key: StageKey, { section, stage, onFrame }: Options) {
+/** On a wide screen, the room a stage's content needs above it to clear the fixed header, unless the stage says otherwise. */
+const HEADER_CLEARANCE = 84;
+
+export function useStage(key: StageKey, { section, stage, onFrame, unpinnedProgress = 0 }: Options) {
   useEffect(() => {
     registerMotion();
     const sectionEl = section.current;
@@ -38,11 +43,49 @@ export function useStage(key: StageKey, { section, stage, onFrame }: Options) {
           start: "top top",
           end: "bottom bottom",
           onUpdate: (self) => {
-            scroll = self.progress;
+            if (!unpinned) scroll = self.progress;
           },
         });
 
+    // Pinning only works if everything fits on one screen. Measure the copy in its pinned form;
+    // if it is too tall for this window, un-pin the section (see [data-unpinned] in globals.css).
+    const copy = stageEl.querySelector<HTMLElement>("[data-stage-copy]");
+    let unpinned = false;
+    const measure = () => {
+      if (!copy || scene.reducedMotion) return;
+      sectionEl.removeAttribute("data-unpinned");
+      const wide = window.innerWidth >= 768;
+      // Measure the tallest the pinned copy can get. In compact layouts only the current step's
+      // description shows, and at this moment none may be current: show them all, then count
+      // only the longest (see [data-measuring] in globals.css).
+      sectionEl.setAttribute("data-measuring", "true");
+      const bodies = [...copy.querySelectorAll<HTMLElement>(".stage-step p, .machine-step p")].map((p) => p.offsetHeight);
+      const all = copy.offsetHeight;
+      sectionEl.removeAttribute("data-measuring");
+      const compact = bodies.length > 0 && copy.offsetHeight < all;
+      const tallest = compact ? all - bodies.reduce((a, b) => a + b, 0) + Math.max(...bodies) : all;
+      // Room needed around the copy: on wide screens, what the stage declares (data-stage-clear) or
+      // just the header; on narrow ones, the room the picture needs above it (data-stage-copy).
+      const around = wide ? Number(copy.dataset.stageClear) || HEADER_CLEARANCE : Number(copy.dataset.stageCopy) || 0;
+      const next = tallest + around > window.innerHeight + 1;
+      if (next) sectionEl.setAttribute("data-unpinned", "true");
+      if (next !== unpinned) {
+        unpinned = next;
+        ScrollTrigger.refresh();
+      }
+    };
+    let queued = 0;
+    const onResize = () => {
+      cancelAnimationFrame(queued);
+      queued = requestAnimationFrame(measure);
+    };
+    measure();
+    window.addEventListener("resize", onResize);
+    // Text can grow when the web fonts arrive.
+    document.fonts?.ready.then(measure).catch(() => {});
+
     const tick = () => {
+      if (unpinned) scroll = unpinnedProgress;
       const rect = stageEl.getBoundingClientRect();
       const vh = window.innerHeight || 1;
       if (rect.bottom > -vh * 0.25 && rect.top < vh * 1.25) {
@@ -65,6 +108,9 @@ export function useStage(key: StageKey, { section, stage, onFrame }: Options) {
 
     return () => {
       gsap.ticker.remove(tick);
+      window.removeEventListener("resize", onResize);
+      cancelAnimationFrame(queued);
+      sectionEl.removeAttribute("data-unpinned");
       trigger?.kill();
       near[key].delete(id);
       if (near[key].size === 0) scene[key].progress = 0;
