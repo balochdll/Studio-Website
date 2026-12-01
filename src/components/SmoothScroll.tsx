@@ -8,6 +8,12 @@ import { scene } from "@/lib/scene";
 
 let lenis: Lenis | null = null;
 
+/** Stops the page behind an open menu from scrolling. */
+export function setScrollLocked(locked: boolean) {
+  if (locked) lenis?.stop();
+  else lenis?.start();
+}
+
 /** Smooth scrolling driven by GSAP's clock, plus pointer tracking for the canvas. */
 export function SmoothScroll({ children }: { children: ReactNode }) {
   const pathname = usePathname();

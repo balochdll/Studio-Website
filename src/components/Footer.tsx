@@ -1,3 +1,4 @@
+import { disciplines } from "@/content/disciplines";
 import { doors } from "@/content/doors";
 import { site } from "@/content/site";
 import { TransitionLink } from "@/components/transition/TransitionLink";
@@ -6,7 +7,7 @@ import { PalmMark } from "@/components/Logo";
 export function Footer() {
   return (
     <footer className="on-ink above bg-ink text-paper">
-      <div className="wrap grid gap-12 py-16 md:grid-cols-[1.4fr_1fr_1fr] md:py-24">
+      <div className="wrap grid gap-12 py-16 md:grid-cols-2 xl:grid-cols-[1.4fr_1fr_1fr_1fr] md:py-24">
         <div>
           <PalmMark size={72} trunk={false} />
           <p className="display display-md mt-6 max-w-[14ch]">An animation studio in Houston, working everywhere.</p>
@@ -18,6 +19,18 @@ export function Footer() {
               <li key={d.slug}>
                 <TransitionLink href={`/${d.slug}`} color={d.color} className="link">
                   {d.audience}
+                </TransitionLink>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div>
+          <h2 className="small font-semibold opacity-70">What we make</h2>
+          <ul className="mt-4 space-y-2">
+            {disciplines.map((d) => (
+              <li key={d.slug}>
+                <TransitionLink href={`/${d.slug}`} color={d.color} className="link">
+                  {d.name}
                 </TransitionLink>
               </li>
             ))}

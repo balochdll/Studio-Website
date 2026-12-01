@@ -2,16 +2,17 @@
 
 import { useRef } from "react";
 import { PalmMark } from "@/components/Logo";
+import { TransitionLink } from "@/components/transition/TransitionLink";
 import { scene } from "@/lib/scene";
 import { useStage } from "@/lib/useStage";
 
 /** What the studio makes. Each entry also says how the palm burst should look while it is current. */
 const DISCIPLINES = [
-  { name: "2D animation", body: "Flat, designed motion for explainers, product stories and campaigns.", medium: 2, kinetic: 0, explode: 0 },
-  { name: "Character and cel animation", body: "Drawn frame by frame, for characters that have to act.", medium: 1, kinetic: 0, explode: 0 },
-  { name: "Motion graphics", body: "Type, shape and data in motion, for titles, interfaces and social cut-downs.", medium: 2, kinetic: 1, explode: 0 },
-  { name: "3D animation", body: "Modelled, lit and rendered, for anything that needs depth or realism.", medium: 3, kinetic: 0, explode: 0 },
-  { name: "Product animation", body: "Products taken apart, cut open and shown working.", medium: 3, kinetic: 0, explode: 1 },
+  { href: "/2d-animation", name: "2D animation", body: "Flat, designed motion for explainers, product stories and campaigns.", medium: 2, kinetic: 0, explode: 0 },
+  { href: "/character-and-cel-animation", name: "Character and cel animation", body: "Drawn frame by frame, for characters that have to act.", medium: 1, kinetic: 0, explode: 0 },
+  { href: "/motion-graphics", name: "Motion graphics", body: "Type, shape and data in motion, for titles, interfaces and social cut-downs.", medium: 2, kinetic: 1, explode: 0 },
+  { href: "/3d-animation", name: "3D animation", body: "Modelled, lit and rendered, for anything that needs depth or realism.", medium: 3, kinetic: 0, explode: 0 },
+  { href: "/product-animation", name: "Product animation", body: "Products taken apart, cut open and shown working.", medium: 3, kinetic: 0, explode: 1 },
 ];
 
 /**
@@ -65,7 +66,11 @@ export function Disciplines() {
                 data-current={false}
                 className="stage-step border-l-[3px] border-ink/20 pl-4 opacity-60 transition-[opacity,border-color] duration-300 data-[current=true]:border-ink data-[current=true]:opacity-100 motion-reduce:opacity-100"
               >
-                <h3 className="display display-md">{d.name}</h3>
+                <h3 className="display display-md">
+                  <TransitionLink href={d.href} className="hover:underline">
+                    {d.name}
+                  </TransitionLink>
+                </h3>
                 <p className="mt-1 max-w-[40ch] max-md:hidden max-md:[[data-current=true]>&]:block motion-reduce:!block">{d.body}</p>
               </li>
             ))}
