@@ -17,7 +17,7 @@ test("with reduced motion the heading is readable at once and nothing is pinned"
 
 test("with reduced motion a link navigates without the wipe", async ({ page }) => {
   await page.goto("/");
-  await page.locator("main").getByRole("link", { name: /Law firms/ }).click();
+  await page.locator('#what-we-make a[href="/legal-animation"]').click();
   await expect(page).toHaveURL(/legal-animation/);
   await expect(page.locator("html")).toHaveAttribute("data-transition", "idle");
   await expect(page.locator("h1:visible")).toContainText("Legal animation");

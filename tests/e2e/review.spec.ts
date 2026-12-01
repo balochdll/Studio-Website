@@ -55,7 +55,7 @@ test.describe("reduced motion", () => {
   test("a link never shows the wipe", async ({ page }) => {
     await page.goto("/");
     await watchStates(page);
-    await page.locator("main").getByRole("link", { name: /Law firms/ }).click();
+    await page.locator('#what-we-make a[href="/legal-animation"]').click();
     await expect(page).toHaveURL(/legal-animation/);
     expect(await seenStates(page)).not.toContain("covering");
   });

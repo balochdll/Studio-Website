@@ -1,11 +1,18 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getDoor, type DoorSlug } from "@/content/doors";
-import { site } from "@/content/site";
+import { bookCallHref, site } from "@/content/site";
 import { Button } from "@/components/ui/Button";
 import { RevealText } from "@/components/ui/RevealText";
 import { DoorGlyph } from "@/components/home/DoorGlyph";
 import { MachineStage } from "@/components/door/MachineStage";
+
+const WHO: Record<DoorSlug, string> = {
+  "explainer-videos": "explainer",
+  "agency-partners": "agency",
+  "industrial-3d-animation": "industrial",
+  "legal-animation": "legal",
+};
 
 export function doorMetadata(slug: DoorSlug): Metadata {
   const door = getDoor(slug);
@@ -30,8 +37,8 @@ export function DoorPage({ slug }: { slug: DoorSlug }) {
             </RevealText>
             <p className="lede mt-7">{door.summary}</p>
             <div className="mt-8 flex flex-wrap gap-3">
-              <Button href="/start-a-project">Start a project</Button>
-              <Button href={site.phoneHref} variant="secondary">
+              <Button href={`/start-a-project?who=${WHO[door.slug]}`}>Start a project</Button>
+              <Button href={bookCallHref()} variant="secondary">
                 Book a call
               </Button>
             </div>
@@ -79,10 +86,10 @@ export function DoorPage({ slug }: { slug: DoorSlug }) {
         <div className="wrap grid gap-8 py-24 md:grid-cols-2 md:py-32">
           <h2 className="display display-lg max-w-[12ch]">Projects start at {site.startingPrice}</h2>
           <div>
-            <p className="lede">Tell us what you need and when. You get a quote before any work begins.</p>
+            <p className="lede">Tell us what you need and when. You get a fixed price before any work begins.</p>
             <div className="mt-8 flex flex-wrap gap-3">
-              <Button href="/start-a-project">Start a project</Button>
-              <Button href={site.phoneHref} variant="secondary">
+              <Button href={`/start-a-project?who=${WHO[door.slug]}`}>Start a project</Button>
+              <Button href={bookCallHref()} variant="secondary">
                 Book a call
               </Button>
             </div>

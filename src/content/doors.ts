@@ -47,7 +47,7 @@ const allDoors: Door[] = [
     questions: [
       { q: "Do we need to bring a script?", a: "No. Bring what you tell customers on a call. We turn that into a script and you edit it until it is right." },
       { q: "Should it be 2D or 3D?", a: "Software and services usually read best in 2D or motion graphics. Physical products often need 3D. We will recommend one and say why." },
-      { q: "What does it cost?", a: "Projects start at $5,000. Length, style and the number of scenes move the price. You get a quote before work starts." },
+      { q: "What does it cost?", a: "Projects start at $5,000. Length, style and the number of scenes move the price. You get a fixed price before work starts." },
     ],
     mustNotSay: ["guarantee", "conversion rate", "ROI"],
     published: true,
@@ -73,7 +73,8 @@ const allDoors: Door[] = [
     questions: [
       { q: "Which kinds of animation do you produce?", a: "2D, 3D, hand-drawn cel, character animation and motion graphics. We do not do stop motion." },
       { q: "Can you match an existing look?", a: "Yes. Send the reference or the earlier spots and we will show you a matching styleframe before you commit." },
-      { q: "What does it cost?", a: "Projects start at $5,000. Send the boards and the deadline for a quote." },
+      { q: "Who talks to our client?", a: "You do. We do not contact your client unless you ask us to, we hand over the source files, and we do not show the work in our portfolio without your permission. We sign an NDA before you send anything." },
+      { q: "What does it cost?", a: "Projects start at $5,000. Send the boards and the deadline and you will get a fixed price." },
     ],
     mustNotSay: ["guarantee", "award-winning", "white-label rate"],
     published: true,
@@ -97,7 +98,7 @@ const allDoors: Door[] = [
       { title: "Review and deliver", body: "Your team checks the technical detail. We deliver video, stills and cut-downs." },
     ],
     questions: [
-      { q: "Our designs are confidential. How is that handled?", a: "Say so in the brief, before you send any files, so that confidentiality terms can be agreed first." },
+      { q: "Our designs are confidential. How is that handled?", a: "Tick the non-disclosure box in the brief. We sign an NDA before you send any files." },
       { q: "We do not have clean CAD. Is that a problem?", a: "No. We can model from drawings, photographs and measurements. It takes longer than working from CAD, and the quote will say so." },
       { q: "What does it cost?", a: "Projects start at $5,000. The number of parts, the length and the level of realism move the price." },
     ],
@@ -116,7 +117,7 @@ const allDoors: Door[] = [
     on: "ink",
     headline: "Legal animation built from the record and your expert",
     summary:
-      "We are an animation studio, not a forensic firm. We turn what your witnesses and retained experts describe into a clear visual for trial, mediation or a demand package, and we keep a note of what every element is based on.",
+      "We are an animation studio, not a forensic firm. We turn what your witnesses and retained experts describe into a clear visual for trial, mediation or a demand package, and we keep a note of what every element is based on. We have animated vehicle collisions, injuries and workplace incidents.",
     steps: [
       { title: "Start from the record", body: "You send the reports, measurements, photographs and testimony the visual must follow." },
       { title: "Storyboard with your expert", body: "Each shot is planned on paper first, so your expert can check it before animation begins." },

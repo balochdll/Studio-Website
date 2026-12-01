@@ -4,7 +4,7 @@ import { doors } from "../../src/content/doors";
 test("home links to all four buyer pages", async ({ page }) => {
   await page.goto("/");
   for (const d of doors) {
-    await expect(page.locator(`main a[href="/${d.slug}"]`)).toHaveCount(1);
+    await expect(page.locator(`#what-we-make a[href="/${d.slug}"]`)).toHaveCount(1);
   }
 });
 

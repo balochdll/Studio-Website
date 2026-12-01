@@ -26,6 +26,8 @@ type Blade = {
   /** Closed outline as flat xyz triples. */
   outline: number[];
   axis: Vector3;
+  /** Unit vector pointing along the frond, for pulling it outward. */
+  dir: [number, number];
   tilt: number;
   z: number;
 };
@@ -66,6 +68,7 @@ function makeBlade(f: Frond, i: number): Blade {
     geometry: extrude(shapeFrom(pts)),
     outline: flat(pts),
     axis: new Vector3(-Math.sin(a), Math.cos(a), 0),
+    dir: [Math.cos(a), Math.sin(a)],
     tilt: (i % 2 === 0 ? 1 : -1) * (0.22 + (i % 3) * 0.09),
     z: i * 0.01,
   };
@@ -116,7 +119,7 @@ export function PalmBurst() {
   const sketchLines = useRef<(Line2 | null)[]>([]);
   const guides = useRef<Group>(null);
   const trunkMesh = useRef<Mesh>(null);
-  const state = useRef({ age: 0, clock: 0, frame: -1, px: 0, py: 0 });
+  const state = useRef({ age: 0, clock: 0, frame: -1, px: 0, py: 0, side: 1, kinetic: 0, explode: 0 });
 
   const blades = useMemo(() => buildFronds().map(makeBlade), []);
   const trunk = useMemo(() => makeTrunk(), []);
@@ -132,6 +135,8 @@ export function PalmBurst() {
     return pts;
   }, []);
   const q = useMemo(() => new Quaternion(), []);
+  const swing = useMemo(() => new Quaternion(), []);
+  const forward = useMemo(() => new Vector3(0, 0, 1), []);
   const tmp = useMemo(() => new Color(), []);
 
   useFrame((_, dt) => {
@@ -160,7 +165,10 @@ export function PalmBurst() {
     // Same breakpoint as the CSS, so the scene and the copy change layout together.
     const narrow = canvasSize.width < 768;
     const size = narrow ? viewport.width * 0.4 : Math.min(viewport.height * 0.36, viewport.width * 0.2);
-    const x = narrow ? viewport.width * 0.14 : viewport.width * 0.23;
+    s.side = MathUtils.damp(s.side, scene.burst.side, 4, dt);
+    s.kinetic = still ? 0 : MathUtils.damp(s.kinetic, scene.burst.kinetic, 5, dt);
+    s.explode = MathUtils.damp(s.explode, scene.burst.explode, 5, dt);
+    const x = narrow ? viewport.width * 0.14 : viewport.width * 0.23 * s.side;
     const y = (narrow ? viewport.height * 0.24 : viewport.height * 0.1) - hero.offset * viewport.height;
     s.px = MathUtils.damp(s.px, still ? 0 : scene.pointer.x, 4, dt);
     s.py = MathUtils.damp(s.py, still ? 0 : scene.pointer.y, 4, dt);
@@ -176,6 +184,7 @@ export function PalmBurst() {
     // On narrow screens the copy sits under the burst, so the trunk is left out.
     if (trunkMesh.current) {
       trunkMesh.current.scale.z = depth;
+      trunkMesh.current.position.y = -0.3 * s.explode;
       trunkMesh.current.visible = !narrow;
     }
     blades.forEach((b, i) => {
@@ -183,9 +192,12 @@ export function PalmBurst() {
       if (bg) {
         const flutter = still ? 0 : Math.sin(t * 0.9 + i * 1.7) * 0.05;
         q.setFromAxisAngle(b.axis, solid * (b.tilt + flutter));
-        bg.quaternion.copy(q);
-        bg.position.z = b.z;
-        bg.scale.z = depth;
+        // Motion-graphics loop: each frond swings and pulses a beat after the last.
+        swing.setFromAxisAngle(forward, s.kinetic * 0.2 * Math.sin(t * 2.4 - i * 0.6));
+        bg.quaternion.copy(q).multiply(swing);
+        const pulse = 1 + s.kinetic * 0.2 * Math.sin(t * 3.2 - i * 0.7);
+        bg.position.set(b.dir[0] * 0.3 * s.explode, b.dir[1] * 0.3 * s.explode, b.z);
+        bg.scale.set(pulse, pulse, depth);
       }
     });
     fills.current.forEach((m, i) => {

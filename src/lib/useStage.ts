@@ -13,7 +13,14 @@ type Options = {
   onFrame?: (progress: number) => void;
 };
 
-/** Connects a sticky DOM stage to its 3D scene: scroll progress, position and visibility. */
+/** Stages currently near the viewport, per scene. Two sections may share one scene. */
+const near: Record<"hero" | "machine", Set<symbol>> = { hero: new Set(), machine: new Set() };
+
+/**
+ * Connects a sticky DOM stage to its 3D scene: scroll progress, position and
+ * visibility. Several stages can drive the same scene; only the one near the
+ * viewport writes to it.
+ */
 export function useStage(key: "hero" | "machine", { section, stage, onFrame }: Options) {
   useEffect(() => {
     registerMotion();
@@ -22,6 +29,7 @@ export function useStage(key: "hero" | "machine", { section, stage, onFrame }: O
     if (!sectionEl || !stageEl) return;
 
     scene.reducedMotion = prefersReducedMotion();
+    const id = Symbol(key);
     let scroll = 0;
     const trigger = scene.reducedMotion
       ? null
@@ -37,10 +45,15 @@ export function useStage(key: "hero" | "machine", { section, stage, onFrame }: O
     const tick = () => {
       const rect = stageEl.getBoundingClientRect();
       const vh = window.innerHeight || 1;
-      scene[key].offset = rect.top / vh;
-      scene[key].progress = scroll;
-      setStageActive(key, rect.bottom > -vh * 0.25 && rect.top < vh * 1.25);
-      onFrame?.(scroll);
+      if (rect.bottom > -vh * 0.25 && rect.top < vh * 1.25) {
+        near[key].add(id);
+        scene[key].offset = rect.top / vh;
+        scene[key].progress = scroll;
+        onFrame?.(scroll);
+      } else {
+        near[key].delete(id);
+      }
+      setStageActive(key, near[key].size > 0);
     };
     gsap.ticker.add(tick);
     tick();
@@ -48,8 +61,9 @@ export function useStage(key: "hero" | "machine", { section, stage, onFrame }: O
     return () => {
       gsap.ticker.remove(tick);
       trigger?.kill();
-      scene[key].progress = 0;
-      setStageActive(key, false);
+      near[key].delete(id);
+      if (near[key].size === 0) scene[key].progress = 0;
+      setStageActive(key, near[key].size > 0);
     };
     // Refs and the callback are stable for the life of the component.
     // eslint-disable-next-line react-hooks/exhaustive-deps

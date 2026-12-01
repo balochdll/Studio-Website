@@ -11,8 +11,19 @@ type Stage = {
   offset: number;
 };
 
-export const scene: { pointer: { x: number; y: number }; hero: Stage; machine: Stage; reducedMotion: boolean } = {
+/** Extra controls for the palm burst, set by whichever section is showing it. */
+type Burst = {
+  /** 1 draws it right of centre, -1 left of centre. */
+  side: number;
+  /** 0 to 1: fronds pulse and swing in sequence, like a motion-graphics loop. */
+  kinetic: number;
+  /** 0 to 1: fronds pull away from the centre, like an exploded product view. */
+  explode: number;
+};
+
+export const scene: { pointer: { x: number; y: number }; hero: Stage; machine: Stage; burst: Burst; reducedMotion: boolean } = {
   pointer: { x: 0, y: 0 },
+  burst: { side: 1, kinetic: 0, explode: 0 },
   hero: { active: false, progress: 0, offset: 0 },
   machine: { active: false, progress: 0, offset: 0 },
   reducedMotion: false,

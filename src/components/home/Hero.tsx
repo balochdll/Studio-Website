@@ -37,6 +37,9 @@ export function Hero() {
       const t = scene.reducedMotion ? 1 : Math.min(1, Math.max(0, (i.age - INTRO_HOLD) / INTRO_LENGTH));
       const p = Math.max(t * t * (3 - 2 * t), scroll * 3);
       scene.hero.progress = p;
+      scene.burst.side = 1;
+      scene.burst.kinetic = 0;
+      scene.burst.explode = 0;
       const index = Math.min(MEDIA.length - 1, Math.round(p));
       if (index !== shown.current) {
         shown.current = index;
