@@ -52,6 +52,11 @@ export function Studio() {
               </span>
             ))}
           </address>
+          <p className="mt-6">
+            <TransitionLink href="/animation-studio-houston" className="link font-semibold">
+              About the studio in Houston
+            </TransitionLink>
+          </p>
         </div>
         <div>
           <h3 className="small font-semibold">Who you will work with</h3>

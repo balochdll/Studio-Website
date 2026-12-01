@@ -9,7 +9,7 @@ for (const d of disciplines) {
     await expect(page.locator("h1")).toHaveCount(1);
     await expect(page).toHaveTitle(`${d.metaTitle} | Keach Studio`);
     await expect(page.locator('meta[name="description"]')).toHaveAttribute("content", d.metaDescription);
-    const data = JSON.parse((await page.locator('script[type="application/ld+json"]').textContent()) ?? "{}");
+    const data = JSON.parse((await page.locator('main script[type="application/ld+json"]').textContent()) ?? "{}");
     expect(data["@type"]).toBe("Service");
     expect(data.name).toBe(d.name);
     expect(data.provider.name).toBe("Keach Studio");

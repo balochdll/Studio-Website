@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getDoor, type DoorSlug } from "@/content/doors";
 import { bookCallHref, site } from "@/content/site";
+import { pageMeta } from "@/lib/seo";
 import { Button } from "@/components/ui/Button";
 import { RevealText } from "@/components/ui/RevealText";
 import { DoorGlyph } from "@/components/home/DoorGlyph";
@@ -17,7 +18,7 @@ const WHO: Record<DoorSlug, string> = {
 
 export function doorMetadata(slug: DoorSlug): Metadata {
   const door = getDoor(slug);
-  return door ? { title: door.metaTitle, description: door.metaDescription } : {};
+  return door ? pageMeta({ title: door.metaTitle, description: door.metaDescription, path: `/${door.slug}` }) : {};
 }
 
 /** One of the four buyer pages. Each has its own route file so unknown addresses return a real 404. */

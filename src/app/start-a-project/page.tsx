@@ -1,12 +1,13 @@
-import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
 import { site } from "@/content/site";
 import { BriefForm } from "@/components/brief/BriefForm";
 import { RevealText } from "@/components/ui/RevealText";
 
-export const metadata: Metadata = {
+export const metadata = pageMeta({
   title: "Start a project",
   description: "Tell Keach Studio what you need animated. Four short steps. Projects start at $5,000.",
-};
+  path: "/start-a-project",
+});
 
 export default function StartAProject() {
   return (

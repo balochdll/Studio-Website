@@ -5,13 +5,21 @@ import { TransitionProvider } from "@/components/transition/TransitionProvider";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { SiteCanvas } from "@/components/canvas/SiteCanvas";
+import { site } from "@/content/site";
+import { jsonLd, organizationSchema } from "@/lib/seo";
+
+const description =
+  "Keach Studio is an animation studio in Houston. 2D, 3D, cel and motion graphics for product teams, agencies, manufacturers and law firms.";
 
 export const metadata: Metadata = {
+  metadataBase: new URL(site.url),
   title: { default: "Keach Studio | Animation studio in Houston", template: "%s | Keach Studio" },
-  description:
-    "Keach Studio is an animation studio in Houston. 2D, 3D, cel and motion graphics for product teams, agencies, manufacturers and law firms.",
-  // Prototype only. Remove at launch so the site can be indexed.
-  robots: { index: false, follow: false },
+  description,
+  alternates: { canonical: "/" },
+  openGraph: { title: "Keach Studio | Animation studio in Houston", description, url: "/", siteName: site.name, type: "website", locale: "en_US" },
+  twitter: { card: "summary_large_image" },
+  // Controlled by the launch switch in src/content/site.ts.
+  robots: site.launched ? { index: true, follow: true } : { index: false, follow: false },
 };
 
 export const viewport: Viewport = { themeColor: "#f1f5f7" };
@@ -34,6 +42,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
             <Footer />
           </SmoothScroll>
         </TransitionProvider>
+        <script type="application/ld+json" data-schema="organization" dangerouslySetInnerHTML={jsonLd(organizationSchema)} />
       </body>
     </html>
   );

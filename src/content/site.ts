@@ -1,5 +1,12 @@
 export const site = {
   name: "Keach Studio",
+  url: "https://keachstudio.com",
+  /**
+   * The launch switch. While false, every page asks search engines not to index
+   * it and robots.txt turns crawlers away. Set to true on the day the new site
+   * replaces the old one, and not before.
+   */
+  launched: false,
   /** Interim number: the studio plans a dedicated line. */
   phone: "+1 (866) 478-6664",
   phoneHref: "tel:+18664786664",
@@ -10,6 +17,9 @@ export const site = {
   bookingUrl: "",
   address: ["5906 Jessamine St", "Houston, Texas 77081"],
   city: "Houston",
+  region: "TX",
+  postalCode: "77081",
+  country: "US",
   startingPrice: "$5,000",
   /** Typical project length, as stated by the studio. */
   typicalTimeline: "one to three months",

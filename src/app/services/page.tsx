@@ -1,14 +1,15 @@
-import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
 import { disciplines } from "@/content/disciplines";
 import { doors } from "@/content/doors";
 import { RevealText } from "@/components/ui/RevealText";
 import { TransitionLink } from "@/components/transition/TransitionLink";
 
-export const metadata: Metadata = {
+export const metadata = pageMeta({
   title: "Animation services: 2D, 3D, motion graphics, cel and product animation",
   description:
     "What Keach Studio makes: 2D animation, 3D animation, motion graphics, hand-drawn cel and character animation, and product animation. Projects start at $5,000.",
-};
+  path: "/services",
+});
 
 export default function Services() {
   return (

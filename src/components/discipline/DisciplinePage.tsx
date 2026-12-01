@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { getDiscipline, type DisciplineSlug } from "@/content/disciplines";
 import { doors } from "@/content/doors";
 import { bookCallHref, site } from "@/content/site";
+import { pageMeta } from "@/lib/seo";
 import { Button } from "@/components/ui/Button";
 import { RevealText } from "@/components/ui/RevealText";
 import { TransitionLink } from "@/components/transition/TransitionLink";
@@ -10,7 +11,7 @@ import { DisciplineHero } from "./DisciplineHero";
 
 export function disciplineMetadata(slug: DisciplineSlug): Metadata {
   const d = getDiscipline(slug);
-  return d ? { title: d.metaTitle, description: d.metaDescription } : {};
+  return d ? pageMeta({ title: d.metaTitle, description: d.metaDescription, path: `/${d.slug}` }) : {};
 }
 
 export function DisciplinePage({ slug }: { slug: DisciplineSlug }) {

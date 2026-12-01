@@ -31,7 +31,7 @@ test("questions open, and are published as structured data that matches the page
   await expect(first.locator("p")).toBeHidden();
   await first.locator("summary").click();
   await expect(first.locator("p")).toBeVisible();
-  const data = JSON.parse((await page.locator('script[type="application/ld+json"]').textContent()) ?? "{}");
+  const data = JSON.parse((await page.locator('main script[type="application/ld+json"]').textContent()) ?? "{}");
   expect(data["@type"]).toBe("FAQPage");
   expect(data.mainEntity.map((q: { name: string }) => q.name)).toEqual(questions.map((q) => q.q));
   expect(data.mainEntity[1].acceptedAnswer.text).toBe(questions[1].a);
