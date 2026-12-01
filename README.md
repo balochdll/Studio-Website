@@ -1,36 +1,48 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Keach Studio website (prototype)
 
-## Getting Started
+Prototype of the rebuilt keachstudio.com: homepage hero, four buyer pages, the page-wipe transition and one studio demonstration (an exploded 3D pump). It is not the launch build and is marked `noindex`.
 
-First, run the development server:
+## Run it
+
+Requires Node 22.
+
+```bash
+npm install
+```
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Then open http://localhost:3000.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Check it
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm test
+```
 
-## Learn More
+```bash
+npm run e2e
+```
 
-To learn more about Next.js, take a look at the following resources:
+`npm test` runs the unit tests. `npm run e2e` builds the site and runs the browser tests (Playwright 1.63 with its Chromium).
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Where things are
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+| Path | What |
+|---|---|
+| `docs/2026-12-01-keach-studio-website-design.md` | The approved design for the whole site |
+| `docs/superpowers/plans/2026-12-01-prototype.md` | The plan this prototype was built from |
+| `docs/research/` | Competitor, buyer-group and animation-library research |
+| `src/content/doors.ts` | Draft copy for the four buyer pages |
+| `src/content/site.ts` | Phone, email, address, starting price |
+| `src/lib/fronds.ts` | Geometry of the palm burst, redrawn from the logo |
+| `src/components/canvas/` | The shared 3D canvas, the palm burst and the pump |
+| `src/components/transition/` | The page wipe |
 
-## Deploy on Vercel
+## Before launch
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Replace the redrawn logo in `src/components/Logo.tsx` with the official vector file.
+- Remove `robots: { index: false, follow: false }` from `src/app/layout.tsx`.
+- All copy is a first draft and needs the client's approval. The legal page should be read by a Texas litigator.
