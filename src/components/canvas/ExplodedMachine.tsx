@@ -124,14 +124,14 @@ export function ExplodedMachine() {
     }
   });
 
-  const reg = (id: string) => (el: Group | null) => {
-    parts.current[id] = el;
-  };
-
   return (
     <group ref={root} visible={false}>
       <group ref={turn}>
-        <group ref={reg("suction")}>
+        <group
+          ref={(el) => {
+            parts.current.suction = el;
+          }}
+        >
           <Cyl r={0.36} h={0.5} {...PAINT} />
           <Cyl r={0.56} h={0.09} x={-0.25} {...PAINT} />
           <Bolts count={8} radius={0.47} x={-0.25} />
@@ -156,7 +156,11 @@ export function ExplodedMachine() {
           </mesh>
         </group>
 
-        <group ref={reg("impeller")}>
+        <group
+          ref={(el) => {
+            parts.current.impeller = el;
+          }}
+        >
           <group ref={impeller}>
             <Cyl r={0.16} h={0.36} color="#ff6f2c" metalness={0.5} roughness={0.35} />
             <Cyl r={0.8} h={0.05} x={0.12} color="#ff6f2c" metalness={0.5} roughness={0.35} />
@@ -171,7 +175,11 @@ export function ExplodedMachine() {
           </group>
         </group>
 
-        <group ref={reg("seal")}>
+        <group
+          ref={(el) => {
+            parts.current.seal = el;
+          }}
+        >
           <Cyl r={0.2} h={0.22} {...DARK} />
           {[-0.07, 0.07].map((x) => (
             <mesh key={x} position={[x, 0, 0]} rotation={[0, QUARTER, 0]}>
@@ -181,7 +189,11 @@ export function ExplodedMachine() {
           ))}
         </group>
 
-        <group ref={reg("bearing")}>
+        <group
+          ref={(el) => {
+            parts.current.bearing = el;
+          }}
+        >
           <Cyl r={0.4} h={0.9} color="#e4e9ee" metalness={0.35} roughness={0.5} />
           <Cyl r={0.58} h={0.08} x={-0.45} color="#e4e9ee" metalness={0.35} roughness={0.5} />
           <Bolts count={6} radius={0.49} x={-0.45} />
@@ -192,7 +204,11 @@ export function ExplodedMachine() {
           <Cyl r={0.11} h={2.6} x={-0.2} {...STEEL} />
         </group>
 
-        <group ref={reg("coupling")}>
+        <group
+          ref={(el) => {
+            parts.current.coupling = el;
+          }}
+        >
           <Cyl r={0.32} h={0.14} x={-0.09} color="#2b8fcb" metalness={0.4} roughness={0.4} />
           <Cyl r={0.32} h={0.14} x={0.09} color="#2b8fcb" metalness={0.4} roughness={0.4} />
           <Bolts count={6} radius={0.22} x={0} r={0.035} h={0.34} />

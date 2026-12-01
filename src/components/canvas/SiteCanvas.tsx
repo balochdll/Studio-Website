@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { Canvas, useThree } from "@react-three/fiber";
 import { PerformanceMonitor } from "@react-three/drei";
 import { PMREMGenerator } from "three";
@@ -11,13 +11,21 @@ import { ExplodedMachine } from "./ExplodedMachine";
 
 type Mode = "pending" | "on" | "off";
 
+let webgl: boolean | undefined;
+
+/** Whether this browser can create a WebGL 2 context. Checked once. */
 function webglAvailable(): boolean {
-  try {
-    return !!document.createElement("canvas").getContext("webgl2");
-  } catch {
-    return false;
+  if (webgl === undefined) {
+    try {
+      webgl = !!document.createElement("canvas").getContext("webgl2");
+    } catch {
+      webgl = false;
+    }
   }
+  return webgl;
 }
+
+const never = () => () => {};
 
 /** Studio lighting generated in code, so nothing is fetched from a CDN. */
 function Lighting() {
@@ -25,10 +33,13 @@ function Lighting() {
   useEffect(() => {
     const pmrem = new PMREMGenerator(gl);
     const env = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+    // three.js scenes are mutable objects by design; this is the supported way to light one.
+    /* eslint-disable react-hooks/immutability */
     scene.environment = env;
     scene.environmentIntensity = 0.5;
     return () => {
       scene.environment = null;
+      /* eslint-enable react-hooks/immutability */
       env.dispose();
       pmrem.dispose();
     };
@@ -49,13 +60,12 @@ function Lighting() {
  * pages fall back to their static artwork.
  */
 export function SiteCanvas() {
-  const [mode, setMode] = useState<Mode>("pending");
+  // "pending" on the server and during hydration, then the real answer in the browser.
+  const supported = useSyncExternalStore<boolean | null>(never, webglAvailable, () => null);
+  const [lost, setLost] = useState(false);
+  const mode: Mode = supported === null ? "pending" : supported && !lost ? "on" : "off";
   const [running, setRunning] = useState(false);
   const [maxDpr, setMaxDpr] = useState(1.75);
-
-  useEffect(() => {
-    setMode(webglAvailable() ? "on" : "off");
-  }, []);
 
   useEffect(() => {
     document.documentElement.dataset.canvas = mode;
@@ -89,7 +99,7 @@ export function SiteCanvas() {
         gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
         onCreated={({ gl }) => {
           gl.localClippingEnabled = true;
-          gl.domElement.addEventListener("webglcontextlost", () => setMode("off"));
+          gl.domElement.addEventListener("webglcontextlost", () => setLost(true));
         }}
       >
         <PerformanceMonitor onDecline={() => setMaxDpr(1)} />

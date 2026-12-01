@@ -111,7 +111,7 @@ export function PalmBurst() {
   const state = useRef({ age: 0, clock: 0, frame: -1, px: 0, py: 0 });
 
   const blades = useMemo(() => buildFronds().map(makeBlade), []);
-  const trunk = useMemo(makeTrunk, []);
+  const trunk = useMemo(() => makeTrunk(), []);
   const colors = useMemo(() => blades.map((b) => new Color(b.hex)), [blades]);
   const outlines = useMemo(() => [...blades.map((b) => b.outline), trunk.outline], [blades, trunk]);
   const spokes = useMemo(
