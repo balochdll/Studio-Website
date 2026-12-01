@@ -63,7 +63,8 @@ export function Hero() {
 
         <div className="burst-copy wrap above grid gap-8 pb-10 md:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] md:pb-14">
           <div>
-            <RevealText as="h1" className="display display-xl max-w-[11ch]">
+            {/* On phones the headline runs the full width, so it takes fewer lines and leaves room for the tree. */}
+            <RevealText as="h1" className="display display-xl md:max-w-[11ch]">
               An animation studio for things that need explaining
             </RevealText>
             <p className="lede mt-6">
