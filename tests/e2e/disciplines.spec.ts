@@ -100,12 +100,12 @@ test.describe("phone menu", () => {
     expect(await overflow()).toBe("hidden");
     await page.getByRole("dialog", { name: "Menu" }).getByRole("button", { name: "Close" }).click();
     await expect(button).toBeFocused();
-    expect(await overflow()).toBe("");
+    await expect.poll(overflow).toBe("");
     // Leaving through a link must release it too.
     await button.click();
     await page.getByRole("dialog", { name: "Menu" }).locator('a[href="/3d-animation"]').click();
     await expect(page).toHaveURL(/3d-animation/);
-    expect(await overflow()).toBe("");
+    await expect.poll(overflow).toBe("");
   });
 
   test("with reduced motion the page behind an open menu cannot scroll", async ({ browser }) => {
@@ -115,7 +115,8 @@ test.describe("phone menu", () => {
     await page.getByRole("button", { name: "Menu" }).click();
     expect(await page.evaluate(() => document.documentElement.style.overflow)).toBe("hidden");
     await page.keyboard.press("Escape");
-    expect(await page.evaluate(() => document.documentElement.style.overflow)).toBe("");
+    // The dialog reports that it has closed a moment after the key press.
+    await expect.poll(() => page.evaluate(() => document.documentElement.style.overflow)).toBe("");
     await ctx.close();
   });
 
