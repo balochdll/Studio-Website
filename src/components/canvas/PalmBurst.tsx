@@ -174,8 +174,8 @@ export function PalmBurst() {
     s.side = snap ? scene.burst.side : MathUtils.damp(s.side, scene.burst.side, 4, dt);
     s.kinetic = still ? 0 : snap ? scene.burst.kinetic : MathUtils.damp(s.kinetic, scene.burst.kinetic, 5, dt);
     s.explode = snap ? scene.burst.explode : MathUtils.damp(s.explode, scene.burst.explode, 5, dt);
-    const x = narrow ? viewport.width * 0.14 : viewport.width * 0.23 * s.side;
-    const y = (narrow ? viewport.height * 0.24 : viewport.height * 0.1) - hero.offset * viewport.height;
+    const x = narrow ? viewport.width * 0.04 : viewport.width * 0.23 * s.side;
+    const y = (narrow ? viewport.height * 0.26 : viewport.height * 0.1) - hero.offset * viewport.height;
     s.px = MathUtils.damp(s.px, still ? 0 : scene.pointer.x, 4, dt);
     s.py = MathUtils.damp(s.py, still ? 0 : scene.pointer.y, 4, dt);
     g.position.set(x + s.px * 0.04 * (1 - solid), y - s.py * 0.04 * (1 - solid), 0);
@@ -187,11 +187,11 @@ export function PalmBurst() {
     }
 
     const depth = MathUtils.lerp(0.002, 0.1, solid);
-    // On narrow screens the copy sits under the burst, so the trunk is left out.
+    // On narrow screens the copy sits under the burst on a paper-coloured panel
+    // (.burst-copy), so the trunk runs down and disappears behind it.
     if (trunkMesh.current) {
       trunkMesh.current.scale.z = depth;
       trunkMesh.current.position.y = -0.3 * s.explode;
-      trunkMesh.current.visible = !narrow;
     }
     blades.forEach((b, i) => {
       const bg = bladeGroups.current[i];
@@ -232,13 +232,13 @@ export function PalmBurst() {
         if (redraw && ink.material.opacity > 0.01) boil(ink, base, frame * 0.61 + i, amp);
         ink.material.color.copy(tmp);
         ink.material.linewidth = MathUtils.lerp(1.5, 2.6, clamp01(p));
-        ink.visible = ink.material.opacity > 0.01 && !(narrow && i === blades.length);
+        ink.visible = ink.material.opacity > 0.01;
         ink.position.z = (i < blades.length ? blades[i].z : -0.01) + 0.004;
       }
       if (sketch) {
         sketch.material.opacity = pencil * 0.45 * appear;
         if (redraw && sketch.material.opacity > 0.01) boil(sketch, base, frame * 0.37 + i * 3.1 + 11, amp * 2.2);
-        sketch.visible = sketch.material.opacity > 0.01 && !(narrow && i === blades.length);
+        sketch.visible = sketch.material.opacity > 0.01;
         sketch.position.z = (i < blades.length ? blades[i].z : -0.01) + 0.004;
       }
     });
