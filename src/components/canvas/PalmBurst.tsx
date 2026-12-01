@@ -13,6 +13,21 @@ const INK = new Color("#0c1022");
 const BLUE_PENCIL = "#5fa6e4";
 const FPS = 12; // hand-drawn lines are redrawn "on twos"
 
+/**
+ * How far the fronds reach from the centre of the burst, in burst units, at rest and fully
+ * exploded (each frond pulled 0.3 along its own direction). Measured from `buildFronds`.
+ */
+const REACH = {
+  rest: { left: 0.84, right: 0.94, top: 0.86 },
+  exploded: { left: 1.12, right: 1.24, top: 1.15 },
+};
+/** On narrow screens the burst stays this far below the top of the screen (in CSS pixels), clear of the header. */
+const NARROW_TOP = 88;
+/** And this far in from either side. */
+const NARROW_SIDE = 20;
+/** The burst fades out over this many screen heights once its stage starts to scroll away. */
+const LEAVE = 0.2;
+
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 const smooth = (v: number) => {
   const t = clamp01(v);
@@ -167,15 +182,37 @@ export function PalmBurst() {
     // Where the burst sits: beside the copy on wide screens, above it on narrow ones.
     // Same breakpoint as the CSS, so the scene and the copy change layout together.
     const narrow = canvasSize.width < 768;
-    const size = narrow ? viewport.width * 0.4 : Math.min(viewport.height * 0.36, viewport.width * 0.2);
     // On arrival, or with motion reduced, take the section's settings at once: no slide in from old values.
     const snap = still || !s.wasActive;
     s.wasActive = true;
     s.side = snap ? scene.burst.side : MathUtils.damp(s.side, scene.burst.side, 4, dt);
     s.kinetic = still ? 0 : snap ? scene.burst.kinetic : MathUtils.damp(s.kinetic, scene.burst.kinetic, 5, dt);
     s.explode = snap ? scene.burst.explode : MathUtils.damp(s.explode, scene.burst.explode, 5, dt);
-    const x = narrow ? viewport.width * 0.14 : viewport.width * 0.23 * s.side;
-    const y = (narrow ? viewport.height * 0.24 : viewport.height * 0.1) - hero.offset * viewport.height;
+
+    const centreY = narrow ? viewport.height * 0.24 : viewport.height * 0.1;
+    let size: number;
+    let x: number;
+    if (narrow) {
+      // Keep every frond tip on screen and below the header, including when the fronds are
+      // pulled apart or tilted towards the viewer in 3D: shrink and shift the burst to fit.
+      const px = viewport.height / canvasSize.height;
+      const reach = (k: "left" | "right" | "top") =>
+        MathUtils.lerp(REACH.rest[k], REACH.exploded[k], s.explode) * (1 + 0.1 * solid + 0.25 * s.kinetic);
+      const halfWidth = viewport.width / 2 - NARROW_SIDE * px;
+      const roomAbove = viewport.height / 2 - NARROW_TOP * px - centreY;
+      size = Math.min(viewport.width * 0.4, (2 * halfWidth) / (reach("left") + reach("right")), roomAbove / reach("top"));
+      // Right of centre as in the logo, as far as the right-hand fronds allow.
+      x = Math.max(-halfWidth + reach("left") * size, Math.min(viewport.width * 0.14, halfWidth - reach("right") * size));
+    } else {
+      size = Math.min(viewport.height * 0.36, viewport.width * 0.2);
+      x = viewport.width * 0.23 * s.side;
+    }
+    const y = centreY - hero.offset * viewport.height;
+    // Once the pinned stage starts to scroll away, fade the burst out rather than let it
+    // slide off in pieces under the header.
+    const stay = still ? 1 : 1 - smooth(-hero.offset / LEAVE);
+    g.visible = stay > 0.01;
+    const shown = appear * stay;
     s.px = MathUtils.damp(s.px, still ? 0 : scene.pointer.x, 4, dt);
     s.py = MathUtils.damp(s.py, still ? 0 : scene.pointer.y, 4, dt);
     g.position.set(x + s.px * 0.04 * (1 - solid), y - s.py * 0.04 * (1 - solid), 0);
@@ -213,7 +250,7 @@ export function PalmBurst() {
       m.color.copy(tmp.copy(base).multiplyScalar(solid * 0.8));
       m.emissive.copy(base);
       m.emissiveIntensity = 1 - 0.5 * solid;
-      m.opacity = fill * appear;
+      m.opacity = fill * shown;
       m.transparent = m.opacity < 0.999;
       m.depthWrite = m.opacity > 0.5;
     });
@@ -228,7 +265,7 @@ export function PalmBurst() {
       const ink = inkLines.current[i];
       const sketch = sketchLines.current[i];
       if (ink) {
-        ink.material.opacity = lineOpacity * appear;
+        ink.material.opacity = lineOpacity * shown;
         if (redraw && ink.material.opacity > 0.01) boil(ink, base, frame * 0.61 + i, amp);
         ink.material.color.copy(tmp);
         ink.material.linewidth = MathUtils.lerp(1.5, 2.6, clamp01(p));
@@ -236,7 +273,7 @@ export function PalmBurst() {
         ink.position.z = (i < blades.length ? blades[i].z : -0.01) + 0.004;
       }
       if (sketch) {
-        sketch.material.opacity = pencil * 0.45 * appear;
+        sketch.material.opacity = pencil * 0.45 * shown;
         if (redraw && sketch.material.opacity > 0.01) boil(sketch, base, frame * 0.37 + i * 3.1 + 11, amp * 2.2);
         sketch.visible = sketch.material.opacity > 0.01 && !(narrow && i === blades.length);
         sketch.position.z = (i < blades.length ? blades[i].z : -0.01) + 0.004;
@@ -247,7 +284,7 @@ export function PalmBurst() {
       guides.current.visible = pencil > 0.01;
       guides.current.traverse((o) => {
         const m = (o as Line2).material as Line2["material"] | undefined;
-        if (m && "linewidth" in m) m.opacity = pencil * 0.75 * appear;
+        if (m && "linewidth" in m) m.opacity = pencil * 0.75 * shown;
       });
     }
   });

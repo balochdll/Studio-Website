@@ -79,7 +79,8 @@ export function ScenarioStage() {
         <div data-scenario-still className="stage-still wrap pt-28 md:absolute md:right-0 md:top-1/2 md:flex md:w-1/2 md:-translate-y-1/2 md:justify-center md:pt-0">
           <ScenarioStill />
         </div>
-        <div className="stage-copy wrap above grid gap-5 pb-8 pt-[42svh] md:max-w-[50%] md:bg-[linear-gradient(to_right,var(--ink)_82%,transparent)] md:py-10 md:pr-[6vw]">
+        {/* On narrow screens the copy's background fades in over the scene just above the label, as the desktop one does beside it; ScenarioScene keeps the vehicles above the fade. */}
+        <div className="stage-copy wrap above grid gap-5 pb-8 pt-[42svh] max-md:bg-[linear-gradient(to_bottom,transparent_calc(42svh_-_5rem),var(--ink)_calc(42svh_-_1.25rem))] md:max-w-[50%] md:bg-[linear-gradient(to_right,var(--ink)_82%,transparent)] md:py-10 md:pr-[6vw]">
           <DemoLabel className="w-fit text-lime" />
           <h2 id="scenario-title" className="display display-lg">
             Scroll through a collision, frame by frame

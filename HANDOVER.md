@@ -59,7 +59,7 @@ Nothing on the site claims past clients, results, awards, review ratings, guaran
 
 ## Known limits
 
-- **Not seen on a real graphics card.** Everything was checked in software rendering. Check the 3D scenes for smoothness on a real laptop and phone before launch.
+- **Not yet seen on a real phone.** On 1 December 2026 the 3D scenes were checked on a desktop graphics card (AMD Radeon RX 6800 XT, Chrome, 240 Hz screen). The checks covered the home hero, the disciplines section and the pump, collision, explainer and bouncing-ball demonstrations, in a 1440×900 window and a 390×844 phone-sized window. All of them held 240 frames a second, with no flicker. Layout faults found in that check were fixed. Check smoothness on a real phone, and on a laptop with built-in graphics, before launch.
 - **The brief form's rate limit is a brake, not a wall.** It allows 5 briefs per address in 10 minutes, is held in memory per server instance, and relies on the address the host's proxy reports (`x-real-ip` or `x-forwarded-for`), which a determined sender can forge. If the host reports no address, nobody is limited. For a hard limit use a shared store, or put the endpoint behind a bot check.
 - **Journal dates are fixed at 1 December 2026** in `src/content/journal.ts`. Update them to the real publication date at launch.
 - **With scripts turned off** the site shows still artwork and all its text, with no 3D or scroll animation.

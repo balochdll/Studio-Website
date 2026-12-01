@@ -5,17 +5,20 @@ import { MobileMenu } from "@/components/MobileMenu";
 
 export function Header() {
   return (
+    // The logo chip and the menu pill are opaque, with a faint edge: headlines and 3D scenes
+    // scroll under them, and anything showing through a see-through pill reads as text drawn
+    // over text. The edge keeps them visible as pills on the paper-coloured pages.
     <header className="wrap pointer-events-none fixed inset-x-0 top-0 z-40 flex items-center justify-between py-4">
       <TransitionLink
         href="/"
         aria-label="Keach Studio, home"
-        className="pointer-events-auto rounded-2xl bg-paper/85 px-3 py-2 backdrop-blur-md max-sm:px-2"
+        className="pointer-events-auto rounded-2xl bg-paper px-3 py-2 shadow-[0_2px_10px_rgb(12_16_34/0.08)] ring-1 ring-ink/10 max-sm:px-2"
       >
         <Logo />
       </TransitionLink>
       <nav
         aria-label="Main"
-        className="pointer-events-auto flex items-center gap-1 rounded-full bg-paper/85 p-1.5 backdrop-blur-md"
+        className="pointer-events-auto flex items-center gap-1 rounded-full bg-paper p-1.5 shadow-[0_2px_10px_rgb(12_16_34/0.08)] ring-1 ring-ink/10"
       >
         <ul className="hidden items-center lg:flex">
           <li>

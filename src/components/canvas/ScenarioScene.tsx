@@ -12,6 +12,10 @@ const PAINT = "#f1f5f7";
 const A_COLOR = "#2b8fcb";
 const B_COLOR = "#ff6f2c";
 const L = ROAD_HALF_LENGTH;
+/** Narrow screens: bottom of the fixed header, in CSS pixels. */
+const NARROW_HEADER = 80;
+/** Narrow screens: the copy's background starts fading in this many CSS pixels above the copy (5rem in ScenarioStage). */
+const NARROW_FADE = 80;
 
 function Vehicle({ color, brake }: { color: string; brake?: React.Ref<MeshStandardMaterial> }) {
   // Drawn pointing along +x; the group that holds it is turned to face its direction of travel.
@@ -89,10 +93,33 @@ export function ScenarioScene() {
     const narrow = canvasSize.width < 768;
     // Fit the whole approach at first, then move in on the junction.
     const span = L * 2;
-    const fit = (narrow ? viewport.width * 0.92 : Math.min(viewport.width * 0.46, viewport.height * 0.86)) / span;
     const close = MathUtils.lerp(1, 2.4, Math.max(view, Math.min(1, s.t / CONTACT_TIME) ** 3 * 0.45));
+    let fit: number;
+    let junctionY: number;
+    if (narrow) {
+      // The copy starts 42svh down the stage (see ScenarioStage) and fades in over the scene
+      // above it. Both vehicles and the junction stay in the clear band between the header
+      // and that fade; the empty ends of the roads may run under either.
+      const px = viewport.height / canvasSize.height;
+      const bandTop = NARROW_HEADER + 40;
+      const bandBottom = canvasSize.height * 0.42 - NARROW_FADE;
+      // Vehicle B starts this far below the junction.
+      const below = -start.b.y + VEHICLE_LENGTH;
+      const perMetre = Math.min((canvasSize.width * 0.92) / span, (bandBottom - bandTop) / below);
+      // At first the junction sits high so B's whole approach fits; at contact it moves to the band's middle.
+      const atStart = bandBottom - below * perMetre;
+      const middle = (NARROW_HEADER + bandBottom) / 2;
+      fit = perMetre * px;
+      // Follow the stage as it scrolls (at the end the copy is taller than the screen, so the
+      // stage rises), but never take the junction up under the header.
+      const onScreen = Math.max(NARROW_HEADER + 56, MathUtils.lerp(atStart, middle, view) + stage.offset * canvasSize.height);
+      junctionY = (canvasSize.height / 2 - onScreen) * px;
+    } else {
+      fit = Math.min(viewport.width * 0.46, viewport.height * 0.86) / span;
+      junctionY = -stage.offset * viewport.height;
+    }
     g.scale.setScalar(fit * close);
-    g.position.set(narrow ? 0 : viewport.width * 0.22, (narrow ? viewport.height * 0.2 : 0) - stage.offset * viewport.height, 0);
+    g.position.set(narrow ? 0 : viewport.width * 0.22, junctionY, 0);
     if (tilt.current) tilt.current.rotation.set(-view * 1.02, 0, view * 0.5);
 
     if (carA.current) carA.current.position.set(s.a.x, s.a.y, 0);
