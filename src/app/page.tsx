@@ -14,7 +14,7 @@ export default function Home() {
           <div>
             <p className="lede">
               Length, style and how much has to be designed or modelled from scratch move the price. Tell us what you
-              need and you get a fixed quote before any work begins.
+              need and you get a quote before any work begins.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Button href="/start-a-project">Start a project</Button>

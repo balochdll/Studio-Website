@@ -72,12 +72,15 @@ body {
 }
 
 :focus-visible {
+  /* Ink ring with a paper halo, so focus shows on every field colour */
   outline: 3px solid var(--ink);
   outline-offset: 3px;
+  box-shadow: 0 0 0 9px var(--paper);
 }
 
 .on-ink :focus-visible {
   outline-color: var(--paper);
+  box-shadow: 0 0 0 9px var(--ink);
 }
 
 /* Type ------------------------------------------------------------------ */
@@ -93,7 +96,8 @@ body {
 }
 
 .display-xl {
-  font-size: clamp(2.9rem, 8.4vw, 8.25rem);
+  /* Also limited by screen height, so a five-line headline never runs under the header */
+  font-size: clamp(2.9rem, min(8.4vw, 11.5svh), 8.25rem);
 }
 
 .display-lg {
@@ -168,7 +172,7 @@ html.lenis body {
   color: var(--paper);
 }
 .btn-primary:hover {
-  background: var(--btn-hover, var(--magenta));
+  background: var(--btn-hover, var(--magenta-deep));
 }
 .btn-secondary {
   box-shadow: inset 0 0 0 2px currentColor;
@@ -177,6 +181,12 @@ html.lenis body {
   background: var(--ink);
   color: var(--paper);
   box-shadow: inset 0 0 0 2px var(--ink);
+}
+.btn-secondary:focus-visible {
+  box-shadow: inset 0 0 0 2px currentColor, 0 0 0 9px var(--paper);
+}
+.on-ink .btn-secondary:focus-visible {
+  box-shadow: inset 0 0 0 2px currentColor, 0 0 0 9px var(--ink);
 }
 .on-ink .btn-primary {
   background: var(--paper);
@@ -206,6 +216,31 @@ html.lenis body {
   display: none;
 }
 html[data-canvas="off"] .static-burst {
+  display: block;
+}
+
+/* Pump demonstration: with no 3D canvas it becomes one ordinary screen with a drawing */
+
+.machine-still {
+  display: none;
+}
+html[data-canvas="off"] .machine {
+  height: auto;
+}
+html[data-canvas="off"] .machine-still {
+  display: block;
+}
+html[data-canvas="off"] .machine-copy {
+  padding-top: 2rem;
+}
+html[data-canvas="off"] .machine-live {
+  display: none;
+}
+html[data-canvas="off"] .machine-step {
+  opacity: 1;
+  border-color: color-mix(in srgb, var(--paper) 25%, transparent);
+}
+html[data-canvas="off"] .machine-step p {
   display: block;
 }
 

@@ -9,7 +9,8 @@ type Props = {
 };
 
 export function Button({ href, variant = "primary", children, className = "" }: Props) {
-  const external = /^(mailto:|tel:|https?:)/.test(href);
+  // Contact links and in-page anchors are plain links: no page wipe.
+  const external = /^(mailto:|tel:|https?:|#)/.test(href);
   const cls = `btn btn-${variant} ${className}`;
   if (external) {
     return (

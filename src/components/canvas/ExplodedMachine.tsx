@@ -50,7 +50,7 @@ function Bolts({ count, radius, x, r = 0.04, h = 0.14 }: { count: number; radius
  * apart along the shaft, then cuts the casing open.
  */
 export function ExplodedMachine() {
-  const { viewport } = useThree();
+  const { viewport, size: canvasSize } = useThree();
   const root = useRef<Group>(null);
   const turn = useRef<Group>(null);
   const parts = useRef<Record<string, Group | null>>({});
@@ -82,7 +82,8 @@ export function ExplodedMachine() {
     if (!stage.active) return;
 
     const still = scene.reducedMotion;
-    const narrow = viewport.width < viewport.height * 0.95;
+    // Same breakpoint as the CSS, so the scene and the copy change layout together.
+    const narrow = canvasSize.width < 768;
     // On narrow or reduced-motion screens the sequence moves in three clear steps.
     const raw = still ? 0.62 : stage.progress;
     const target = narrow && !still ? Math.round(raw * 3) / 3 : raw;

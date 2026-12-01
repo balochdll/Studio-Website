@@ -1,6 +1,12 @@
 "use client";
 
-import { useEffect, useState, useSyncExternalStore } from "react";
+import {
+  Component,
+  useEffect,
+  useState,
+  useSyncExternalStore,
+  type ReactNode,
+} from "react";
 import { Canvas, useThree } from "@react-three/fiber";
 import { PerformanceMonitor } from "@react-three/drei";
 import { PMREMGenerator } from "three";
@@ -27,6 +33,23 @@ function webglAvailable(): boolean {
 
 const never = () => () => {};
 
+/** If the renderer fails to start, drop the canvas instead of taking the page down with it. */
+class CanvasBoundary extends Component<
+  { onError: () => void; children: ReactNode },
+  { failed: boolean }
+> {
+  state = { failed: false };
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+  componentDidCatch() {
+    this.props.onError();
+  }
+  render() {
+    return this.state.failed ? null : this.props.children;
+  }
+}
+
 /** Studio lighting generated in code, so nothing is fetched from a CDN. */
 function Lighting() {
   const { gl, scene } = useThree();
@@ -48,7 +71,11 @@ function Lighting() {
     <>
       <ambientLight intensity={0.3} />
       <directionalLight position={[3, 4, 5]} intensity={1.5} />
-      <directionalLight position={[-4, -1, 2]} intensity={0.45} color="#9fd0ff" />
+      <directionalLight
+        position={[-4, -1, 2]}
+        intensity={0.45}
+        color="#9fd0ff"
+      />
     </>
   );
 }
@@ -61,11 +88,19 @@ function Lighting() {
  */
 export function SiteCanvas() {
   // "pending" on the server and during hydration, then the real answer in the browser.
-  const supported = useSyncExternalStore<boolean | null>(never, webglAvailable, () => null);
+  const supported = useSyncExternalStore<boolean | null>(
+    never,
+    webglAvailable,
+    () => null,
+  );
   const [lost, setLost] = useState(false);
-  const mode: Mode = supported === null ? "pending" : supported && !lost ? "on" : "off";
+  const mode: Mode =
+    supported === null ? "pending" : supported && !lost ? "on" : "off";
   const [running, setRunning] = useState(false);
-  const [maxDpr, setMaxDpr] = useState(1.75);
+  // Phones render at a lower resolution: the scenes are small there and batteries matter.
+  const [maxDpr, setMaxDpr] = useState(() =>
+    typeof window !== "undefined" && window.innerWidth < 768 ? 1.25 : 1.75,
+  );
 
   useEffect(() => {
     document.documentElement.dataset.canvas = mode;
@@ -91,22 +126,31 @@ export function SiteCanvas() {
 
   return (
     <div aria-hidden className="pointer-events-none fixed inset-0 z-[5]">
-      <Canvas
-        flat
+      <CanvasBoundary onError={() => setLost(true)}>
+        <Canvas
+          flat
+          style={{ pointerEvents: "none" }}
         frameloop={running ? "always" : "never"}
-        dpr={[1, maxDpr]}
-        camera={{ fov: 35, position: [0, 0, 6], near: 0.1, far: 50 }}
-        gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
-        onCreated={({ gl }) => {
-          gl.localClippingEnabled = true;
-          gl.domElement.addEventListener("webglcontextlost", () => setLost(true));
-        }}
-      >
-        <PerformanceMonitor onDecline={() => setMaxDpr(1)} />
-        <Lighting />
-        <PalmBurst />
-        <ExplodedMachine />
-      </Canvas>
+          dpr={[1, maxDpr]}
+          camera={{ fov: 35, position: [0, 0, 6], near: 0.1, far: 50 }}
+          gl={{
+            antialias: true,
+            alpha: true,
+            powerPreference: "high-performance",
+          }}
+          onCreated={({ gl }) => {
+            gl.localClippingEnabled = true;
+            gl.domElement.addEventListener("webglcontextlost", () =>
+              setLost(true),
+            );
+          }}
+        >
+          <PerformanceMonitor onDecline={() => setMaxDpr(1)} />
+          <Lighting />
+          <PalmBurst />
+          <ExplodedMachine />
+        </Canvas>
+      </CanvasBoundary>
     </div>
   );
 }

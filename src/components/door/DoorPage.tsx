@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 import { getDoor, type DoorSlug } from "@/content/doors";
 import { site } from "@/content/site";
 import { Button } from "@/components/ui/Button";
@@ -6,20 +7,16 @@ import { RevealText } from "@/components/ui/RevealText";
 import { DoorGlyph } from "@/components/home/DoorGlyph";
 import { MachineStage } from "@/components/door/MachineStage";
 
-function mustGet(slug: DoorSlug) {
-  const door = getDoor(slug);
-  if (!door) throw new Error(`No content for buyer page "${slug}"`);
-  return door;
-}
-
 export function doorMetadata(slug: DoorSlug): Metadata {
-  const door = mustGet(slug);
-  return { title: door.metaTitle, description: door.metaDescription };
+  const door = getDoor(slug);
+  return door ? { title: door.metaTitle, description: door.metaDescription } : {};
 }
 
 /** One of the four buyer pages. Each has its own route file so unknown addresses return a real 404. */
 export function DoorPage({ slug }: { slug: DoorSlug }) {
-  const door = mustGet(slug);
+  const door = getDoor(slug);
+  // An unpublished page answers as if it did not exist.
+  if (!door) notFound();
   const onField = door.on === "ink" ? "var(--ink)" : "var(--paper)";
 
   return (
@@ -82,7 +79,7 @@ export function DoorPage({ slug }: { slug: DoorSlug }) {
         <div className="wrap grid gap-8 py-24 md:grid-cols-2 md:py-32">
           <h2 className="display display-lg max-w-[12ch]">Projects start at {site.startingPrice}</h2>
           <div>
-            <p className="lede">Tell us what you need and when. You get a fixed quote before any work begins.</p>
+            <p className="lede">Tell us what you need and when. You get a quote before any work begins.</p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Button href="/start-a-project">Start a project</Button>
               <Button href={site.phoneHref} variant="secondary">

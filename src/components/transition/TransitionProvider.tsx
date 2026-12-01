@@ -59,6 +59,8 @@ export function TransitionProvider({ children }: { children: ReactNode }) {
   const cover = useCallback(() => {
     registerMotion();
     setState("covering");
+    if (safety.current) clearTimeout(safety.current);
+    waitingFor.current = null;
     timeline.current?.kill();
     const all = panels();
     const last = all[all.length - 1];
@@ -85,9 +87,17 @@ export function TransitionProvider({ children }: { children: ReactNode }) {
         router.push(href);
         return;
       }
-      pending.current = { href, color };
       const state = getState();
-      if (state === "covering" && waitingFor.current === null) {
+      if (state === "covering" && waitingFor.current !== null) {
+        // Fully covered and waiting for a page: go to the new one instead.
+        waitingFor.current = href;
+        router.push(href);
+        if (safety.current) clearTimeout(safety.current);
+        safety.current = setTimeout(reveal, SAFETY_MS);
+        return;
+      }
+      pending.current = { href, color };
+      if (state === "covering") {
         // Still sweeping up: just swap the destination and its colour.
         const all = panels();
         const last = all[all.length - 1];
@@ -96,7 +106,7 @@ export function TransitionProvider({ children }: { children: ReactNode }) {
       }
       cover();
     },
-    [cover, router],
+    [cover, reveal, router],
   );
 
   // The new route has rendered: clear the wipe.

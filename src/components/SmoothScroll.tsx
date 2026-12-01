@@ -24,7 +24,7 @@ export function SmoothScroll({ children }: { children: ReactNode }) {
 
     if (scene.reducedMotion) return () => window.removeEventListener("pointermove", onPointer);
 
-    lenis = new Lenis({ lerp: 0.11 });
+    lenis = new Lenis({ lerp: 0.11, anchors: true });
     lenis.on("scroll", ScrollTrigger.update);
     const tick = (time: number) => lenis?.raf(time * 1000);
     gsap.ticker.add(tick);

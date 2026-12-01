@@ -21,9 +21,11 @@ export type Door = {
   /** Phrases the page must never use. Checked by a test. */
   mustNotSay: string[];
   demo?: "machine";
+  /** Set to false to take the page out of the site and its navigation. */
+  published: boolean;
 };
 
-export const doors: Door[] = [
+const allDoors: Door[] = [
   {
     slug: "explainer-videos",
     nav: "Explainers",
@@ -45,9 +47,10 @@ export const doors: Door[] = [
     questions: [
       { q: "Do we need to bring a script?", a: "No. Bring what you tell customers on a call. We turn that into a script and you edit it until it is right." },
       { q: "Should it be 2D or 3D?", a: "Software and services usually read best in 2D or motion graphics. Physical products often need 3D. We will recommend one and say why." },
-      { q: "What does it cost?", a: "Projects start at $5,000. Length, style and the number of scenes move the price. You get a fixed quote before work starts." },
+      { q: "What does it cost?", a: "Projects start at $5,000. Length, style and the number of scenes move the price. You get a quote before work starts." },
     ],
     mustNotSay: ["guarantee", "conversion rate", "ROI"],
+    published: true,
   },
   {
     slug: "agency-partners",
@@ -70,9 +73,10 @@ export const doors: Door[] = [
     questions: [
       { q: "Which kinds of animation do you produce?", a: "2D, 3D, hand-drawn cel, character animation and motion graphics. We do not do stop motion." },
       { q: "Can you match an existing look?", a: "Yes. Send the reference or the earlier spots and we will show you a matching styleframe before you commit." },
-      { q: "What does it cost?", a: "Projects start at $5,000. Send the boards and the deadline and you will get a fixed quote." },
+      { q: "What does it cost?", a: "Projects start at $5,000. Send the boards and the deadline for a quote." },
     ],
     mustNotSay: ["guarantee", "award-winning", "white-label rate"],
+    published: true,
   },
   {
     slug: "industrial-3d-animation",
@@ -93,12 +97,13 @@ export const doors: Door[] = [
       { title: "Review and deliver", body: "Your team checks the technical detail. We deliver video, stills and cut-downs." },
     ],
     questions: [
-      { q: "Our designs are confidential. How is that handled?", a: "Tell us in the brief that you need a non-disclosure agreement and we will arrange it before you send any files." },
+      { q: "Our designs are confidential. How is that handled?", a: "Say so in the brief, before you send any files, so that confidentiality terms can be agreed first." },
       { q: "We do not have clean CAD. Is that a problem?", a: "No. We can model from drawings, photographs and measurements. It takes longer than working from CAD, and the quote will say so." },
       { q: "What does it cost?", a: "Projects start at $5,000. The number of parts, the length and the level of realism move the price." },
     ],
     mustNotSay: ["guarantee", "ISO certified", "trusted by"],
     demo: "machine",
+    published: true,
   },
   {
     slug: "legal-animation",
@@ -114,7 +119,7 @@ export const doors: Door[] = [
       "We are an animation studio, not a forensic firm. We turn what your witnesses and retained experts describe into a clear visual for trial, mediation or a demand package, and we keep a note of what every element is based on.",
     steps: [
       { title: "Start from the record", body: "You send the reports, measurements, photographs and testimony the visual must follow." },
-      { title: "Storyboard with your expert", body: "Each shot is planned and checked by your expert before animation begins." },
+      { title: "Storyboard with your expert", body: "Each shot is planned on paper first, so your expert can check it before animation begins." },
       { title: "Animate, with sources noted", body: "We build the animation and a source list that says where each position, speed and time came from." },
       { title: "Revise as the case moves", body: "When an opinion changes, the animation changes with it, and the source list is updated." },
     ],
@@ -124,8 +129,14 @@ export const doors: Door[] = [
       { q: "Do we need an expert?", a: "For anything that shows how an event happened, plan on one. We work from their measurements and opinions, not our own." },
     ],
     mustNotSay: ["court-admissible", "win your case", "admissibility rate", "verdict", "guarantee"],
+    // The design keeps this page off at launch until a Texas litigator has read it.
+    // It is on in the prototype so the client can review it.
+    published: true,
   },
 ];
+
+/** Published buyer pages only: navigation, the homepage and the footer all read this. */
+export const doors: Door[] = allDoors.filter((d) => d.published);
 
 export function getDoor(slug: string): Door | undefined {
   return doors.find((d) => d.slug === slug);

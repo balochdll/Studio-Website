@@ -4,6 +4,8 @@ import { useRef } from "react";
 import { DemoLabel } from "@/components/ui/DemoLabel";
 import { PUMP_PARTS } from "@/lib/explode";
 import { useStage } from "@/lib/useStage";
+import { scene } from "@/lib/scene";
+import { DoorGlyph } from "@/components/home/DoorGlyph";
 
 const STEPS = [
   { until: 0.08, title: "Assembled", body: "A centrifugal pump as it sits on the skid: nothing to see from outside." },
@@ -25,7 +27,8 @@ export function MachineStage() {
     section,
     stage,
     onFrame: (p) => {
-      const index = STEPS.findIndex((s) => p < s.until);
+      // With motion reduced nothing advances, so no step is singled out.
+      const index = scene.reducedMotion ? -1 : STEPS.findIndex((s) => p < s.until);
       if (index === shown.current) return;
       shown.current = index;
       steps.current.forEach((el, i) => el?.setAttribute("data-current", String(i === index)));
@@ -33,9 +36,12 @@ export function MachineStage() {
   });
 
   return (
-    <section ref={section} className="on-ink relative bg-ink text-paper motion-safe:h-[380svh]" aria-labelledby="machine-title">
-      <div ref={stage} className="sticky top-0 flex min-h-[100svh] flex-col justify-end overflow-hidden md:justify-center">
-        <div className="wrap above grid gap-6 pb-8 pt-[42svh] md:max-w-[46%] md:pb-0 md:pt-0">
+    <section ref={section} className="machine on-ink relative bg-ink text-paper motion-safe:h-[380svh]" aria-labelledby="machine-title">
+      <div ref={stage} className="sticky top-0 z-10 flex min-h-[100svh] flex-col justify-end overflow-hidden md:justify-center">
+        <div data-machine-still className="machine-still wrap pt-28 text-teal md:absolute md:right-0 md:top-1/2 md:w-1/2 md:-translate-y-1/2 md:pt-0">
+          <DoorGlyph slug="industrial-3d-animation" />
+        </div>
+        <div className="machine-copy wrap above grid gap-6 pb-8 pt-[42svh] md:max-w-[46%] md:pb-0 md:pt-0">
           <DemoLabel className="w-fit text-lime" />
           <h2 id="machine-title" className="display display-lg">
             Scroll to take a pump apart
@@ -47,11 +53,11 @@ export function MachineStage() {
                 ref={(el) => {
                   steps.current[i] = el;
                 }}
-                data-current={i === 0}
-                className="border-l-2 border-paper/25 pl-4 opacity-55 transition-[opacity,border-color] duration-300 data-[current=true]:border-lime data-[current=true]:opacity-100"
+                data-current={false}
+                className="machine-step border-l-2 border-paper/25 pl-4 opacity-70 transition-[opacity,border-color] duration-300 data-[current=true]:border-lime data-[current=true]:opacity-100 motion-reduce:opacity-100"
               >
                 <h3 className="font-semibold">{s.title}</h3>
-                <p className="small max-w-[38ch] opacity-85 max-md:hidden max-md:[[data-current=true]>&]:block">{s.body}</p>
+                <p className="small max-w-[38ch] max-md:hidden max-md:[[data-current=true]>&]:block motion-reduce:!block">{s.body}</p>
               </li>
             ))}
           </ol>
@@ -63,8 +69,9 @@ export function MachineStage() {
               ))}
             </ul>
           </div>
-          <p className="small max-w-[44ch] opacity-70">
-            This pump is a generic model made for this page, not a client project. It is drawn live in your browser.
+          <p className="small max-w-[44ch] opacity-80">
+            This pump is a generic model made for this page, not a client project.{" "}
+            <span className="machine-live">It is drawn live in your browser.</span>
           </p>
         </div>
       </div>

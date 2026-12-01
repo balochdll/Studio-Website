@@ -20,8 +20,11 @@ test("the canvas starts and the hero fits the first screen", async ({ page }) =>
   await expect(page.locator("html")).toHaveAttribute("data-canvas", "on");
   await expect(page.locator("canvas")).toHaveCount(1);
   for (const name of ["Start a project", "See what we make"]) {
-    const box = await page.locator("main").getByRole("link", { name }).first().boundingBox();
+    const link = page.locator("main").getByRole("link", { name }).first();
+    const box = await link.boundingBox();
     expect(box && box.y + box.height).toBeLessThanOrEqual(800);
+    // Nothing, the canvas included, may sit on top of the hero's buttons.
+    await link.click({ trial: true, timeout: 3000 });
   }
 });
 

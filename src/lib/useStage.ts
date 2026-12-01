@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, type RefObject } from "react";
-import { gsap, registerMotion, ScrollTrigger } from "@/lib/motion";
+import { gsap, prefersReducedMotion, registerMotion, ScrollTrigger } from "@/lib/motion";
 import { scene, setStageActive } from "@/lib/scene";
 
 type Options = {
@@ -21,6 +21,7 @@ export function useStage(key: "hero" | "machine", { section, stage, onFrame }: O
     const stageEl = stage.current;
     if (!sectionEl || !stageEl) return;
 
+    scene.reducedMotion = prefersReducedMotion();
     let scroll = 0;
     const trigger = scene.reducedMotion
       ? null

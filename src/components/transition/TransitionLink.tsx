@@ -12,7 +12,7 @@ export function TransitionLink({ href, color, onClick, children, ...rest }: Prop
 
   function handle(e: MouseEvent<HTMLAnchorElement>) {
     onClick?.(e);
-    if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+    if (href.startsWith("#") || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
     e.preventDefault();
     go(href, color);
   }

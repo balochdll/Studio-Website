@@ -3,7 +3,7 @@
 import { useMemo, useRef } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import { Line } from "@react-three/drei";
-import { Color, ExtrudeGeometry, MathUtils, Quaternion, Shape, Vector3, type Group, type Mesh, type MeshLambertMaterial } from "three";
+import { Color, ExtrudeGeometry, MathUtils, Quaternion, Shape, Vector3, type Group, type InterleavedBufferAttribute, type Mesh, type MeshLambertMaterial } from "three";
 import type { Line2 } from "three/examples/jsm/lines/Line2.js";
 import { buildFronds, FROND_HEX, frondOutline, frondPath, type Frond } from "@/lib/fronds";
 import { scene } from "@/lib/scene";
@@ -81,17 +81,25 @@ function makeTrunk(): { geometry: ExtrudeGeometry; outline: number[] } {
   return { geometry: extrude(s), outline: flat(pts) };
 }
 
-/** Wobble a line the way a re-traced pencil drawing wobbles between frames. */
-function boil(base: number[], seed: number, amp: number): number[] {
-  if (amp === 0) return base;
-  const out = new Array<number>(base.length);
-  for (let i = 0; i < base.length; i += 3) {
-    const k = i / 3;
-    out[i] = base[i] + amp * (Math.sin(k * 0.9 + seed * 7.1) + Math.sin(k * 0.37 + seed * 3.3)) * 0.5;
-    out[i + 1] = base[i + 1] + amp * (Math.cos(k * 0.8 + seed * 5.3) + Math.sin(k * 0.29 + seed * 9.7)) * 0.5;
-    out[i + 2] = base[i + 2];
+/**
+ * Wobble a line the way a re-traced pencil drawing wobbles between frames.
+ * Writes into the line's existing GPU buffer (one start and one end point per
+ * segment) so that redrawing twelve times a second allocates nothing.
+ */
+function boil(line: Line2, base: number[], seed: number, amp: number) {
+  const attr = line.geometry.attributes.instanceStart as InterleavedBufferAttribute | undefined;
+  if (!attr) return;
+  const out = attr.data.array as Float32Array;
+  const points = base.length / 3;
+  const px = (k: number) => base[k * 3] + amp * (Math.sin(k * 0.9 + seed * 7.1) + Math.sin(k * 0.37 + seed * 3.3)) * 0.5;
+  const py = (k: number) => base[k * 3 + 1] + amp * (Math.cos(k * 0.8 + seed * 5.3) + Math.sin(k * 0.29 + seed * 9.7)) * 0.5;
+  for (let k = 0; k < points - 1 && k * 6 + 5 < out.length; k++) {
+    out[k * 6] = px(k);
+    out[k * 6 + 1] = py(k);
+    out[k * 6 + 3] = px(k + 1);
+    out[k * 6 + 4] = py(k + 1);
   }
-  return out;
+  attr.data.needsUpdate = true;
 }
 
 /**
@@ -99,7 +107,7 @@ function boil(base: number[], seed: number, amp: number): number[] {
  * 0 pencil test, 1 ink and paint (cel), 2 flat vector, 3 lit 3D.
  */
 export function PalmBurst() {
-  const { viewport } = useThree();
+  const { viewport, size: canvasSize } = useThree();
   const root = useRef<Group>(null);
   const spin = useRef<Group>(null);
   const bladeGroups = useRef<(Group | null)[]>([]);
@@ -149,7 +157,8 @@ export function PalmBurst() {
     const solid = smooth(p - 2);
 
     // Where the burst sits: beside the copy on wide screens, above it on narrow ones.
-    const narrow = viewport.width < viewport.height * 0.95;
+    // Same breakpoint as the CSS, so the scene and the copy change layout together.
+    const narrow = canvasSize.width < 768;
     const size = narrow ? viewport.width * 0.4 : Math.min(viewport.height * 0.36, viewport.width * 0.2);
     const x = narrow ? viewport.width * 0.14 : viewport.width * 0.23;
     const y = (narrow ? viewport.height * 0.24 : viewport.height * 0.1) - hero.offset * viewport.height;
@@ -201,16 +210,16 @@ export function PalmBurst() {
       const ink = inkLines.current[i];
       const sketch = sketchLines.current[i];
       if (ink) {
-        if (redraw) ink.geometry.setPositions(boil(base, frame * 0.61 + i, amp));
-        ink.material.color.copy(tmp);
         ink.material.opacity = lineOpacity * appear;
+        if (redraw && ink.material.opacity > 0.01) boil(ink, base, frame * 0.61 + i, amp);
+        ink.material.color.copy(tmp);
         ink.material.linewidth = MathUtils.lerp(1.5, 2.6, clamp01(p));
         ink.visible = ink.material.opacity > 0.01 && !(narrow && i === blades.length);
         ink.position.z = (i < blades.length ? blades[i].z : -0.01) + 0.004;
       }
       if (sketch) {
-        if (redraw) sketch.geometry.setPositions(boil(base, frame * 0.37 + i * 3.1 + 11, amp * 2.2));
         sketch.material.opacity = pencil * 0.45 * appear;
+        if (redraw && sketch.material.opacity > 0.01) boil(sketch, base, frame * 0.37 + i * 3.1 + 11, amp * 2.2);
         sketch.visible = sketch.material.opacity > 0.01 && !(narrow && i === blades.length);
         sketch.position.z = (i < blades.length ? blades[i].z : -0.01) + 0.004;
       }
@@ -281,6 +290,7 @@ export function PalmBurst() {
               lineWidth={1.5}
               transparent
               opacity={0}
+              frustumCulled={false}
             />
             <Line
               ref={(l) => {
@@ -291,6 +301,7 @@ export function PalmBurst() {
               lineWidth={1}
               transparent
               opacity={0}
+              frustumCulled={false}
             />
           </group>
         ))}
