@@ -22,6 +22,10 @@ test.describe("cel loop", () => {
       expect(await frame.textContent()).toBe(held);
       await expect(section.getByRole("button", { name: "Play" })).toBeVisible();
 
+      // The ground line is really drawn, not hidden by its filter.
+      const ground = await section.locator("svg path").first().boundingBox();
+      expect(ground && ground.width).toBeGreaterThan(100);
+      expect(ground && ground.height).toBeGreaterThan(0);
       await expect(section.locator("svg ellipse")).toHaveCount(12);
       await section.getByRole("button", { name: "Hide the other drawings" }).click();
       await expect(section.locator("svg ellipse")).toHaveCount(1);

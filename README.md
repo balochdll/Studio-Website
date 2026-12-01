@@ -1,6 +1,6 @@
-# Keach Studio website (prototype)
+# Keach Studio website
 
-Prototype of the rebuilt keachstudio.com: homepage hero, four buyer pages, the page-wipe transition and one studio demonstration (an exploded 3D pump). It is not the launch build and is marked `noindex`.
+The rebuilt keachstudio.com. It is complete on the build side but not live: every page is marked `noindex` until the launch switch is turned on. **Read `HANDOVER.md` first**: it lists what is built, the steps to launch, and what the studio still has to supply.
 
 ## Run it
 
@@ -33,16 +33,15 @@ npm run e2e
 | Path | What |
 |---|---|
 | `docs/2026-12-01-keach-studio-website-design.md` | The approved design for the whole site |
-| `docs/superpowers/plans/2026-12-01-prototype.md` | The plan this prototype was built from |
+| `HANDOVER.md` | What is built, how to launch, what is still needed |
+| `docs/superpowers/plans/2026-12-01-prototype.md` | The plan the first prototype was built from |
 | `docs/research/` | Competitor, buyer-group and animation-library research |
-| `src/content/doors.ts` | Draft copy for the four buyer pages |
-| `src/content/site.ts` | Phone, email, address, starting price |
+| `src/content/` | All copy: buyer pages, disciplines, journal, questions, redirects |
+| `src/content/site.ts` | Phone, email, address, team, starting price and the launch switch |
 | `src/lib/fronds.ts` | Geometry of the palm burst, redrawn from the logo |
 | `src/components/canvas/` | The shared 3D canvas, the palm burst and the pump |
 | `src/components/transition/` | The page wipe |
 
 ## Before launch
 
-- Replace the redrawn logo in `src/components/Logo.tsx` with the official vector file.
-- Remove `robots: { index: false, follow: false }` from `src/app/layout.tsx`.
-- All copy is a first draft and needs the client's approval. The legal page should be read by a Texas litigator.
+See `HANDOVER.md`.

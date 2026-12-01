@@ -69,7 +69,8 @@ export function CelStage() {
         <div className="rounded-[1.25rem] bg-white p-4 md:p-6" style={{ boxShadow: "inset 0 0 0 2px var(--ink)" }}>
           <svg viewBox="0 0 600 300" className="h-auto w-full" role="img" aria-label="A ball bouncing in an arc from left to right, drawn as twelve separate frames">
             <defs>
-              <filter id="cel-boil" x="-5%" y="-5%" width="110%" height="110%">
+              {/* Sized in drawing units: a filter sized relative to a flat line has no height and hides it. */}
+              <filter id="cel-boil" filterUnits="userSpaceOnUse" x="0" y="0" width="600" height="300">
                 <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="1" seed={frame + 1} result="noise" />
                 <feDisplacementMap in="SourceGraphic" in2="noise" scale="5" />
               </filter>
