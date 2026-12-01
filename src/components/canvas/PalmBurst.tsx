@@ -1,0 +1,296 @@
+"use client";
+
+import { useMemo, useRef } from "react";
+import { useFrame, useThree } from "@react-three/fiber";
+import { Line } from "@react-three/drei";
+import { Color, ExtrudeGeometry, MathUtils, Quaternion, Shape, Vector3, type Group, type Mesh, type MeshLambertMaterial } from "three";
+import type { Line2 } from "three/examples/jsm/lines/Line2.js";
+import { buildFronds, FROND_HEX, frondOutline, frondPath, type Frond } from "@/lib/fronds";
+import { scene } from "@/lib/scene";
+
+const GRAPHITE = new Color("#414860");
+const INK = new Color("#0c1022");
+const BLUE_PENCIL = "#5fa6e4";
+const FPS = 12; // hand-drawn lines are redrawn "on twos"
+
+const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
+const smooth = (v: number) => {
+  const t = clamp01(v);
+  return t * t * (3 - 2 * t);
+};
+
+type Blade = {
+  key: string;
+  hex: string;
+  geometry: ExtrudeGeometry;
+  /** Closed outline as flat xyz triples. */
+  outline: number[];
+  axis: Vector3;
+  tilt: number;
+  z: number;
+};
+
+function shapeFrom(points: [number, number][]): Shape {
+  const s = new Shape();
+  points.forEach(([x, y], i) => (i === 0 ? s.moveTo(x, y) : s.lineTo(x, y)));
+  s.closePath();
+  return s;
+}
+
+function extrude(shape: Shape): ExtrudeGeometry {
+  const g = new ExtrudeGeometry(shape, {
+    depth: 1,
+    bevelEnabled: true,
+    bevelThickness: 0.28,
+    bevelSize: 0.012,
+    bevelSegments: 3,
+    curveSegments: 16,
+  });
+  g.translate(0, 0, -0.5);
+  return g;
+}
+
+function flat(points: [number, number][]): number[] {
+  const out: number[] = [];
+  for (const [x, y] of points) out.push(x, y, 0);
+  out.push(points[0][0], points[0][1], 0);
+  return out;
+}
+
+function makeBlade(f: Frond, i: number): Blade {
+  const pts = frondOutline(f, 22);
+  const a = (f.angle * Math.PI) / 180;
+  return {
+    key: `${f.color}-${i}`,
+    hex: FROND_HEX[f.color],
+    geometry: extrude(shapeFrom(pts)),
+    outline: flat(pts),
+    axis: new Vector3(-Math.sin(a), Math.cos(a), 0),
+    tilt: (i % 2 === 0 ? 1 : -1) * (0.22 + (i % 3) * 0.09),
+    z: i * 0.01,
+  };
+}
+
+function makeTrunk(): { geometry: ExtrudeGeometry; outline: number[] } {
+  const s = new Shape();
+  s.moveTo(0, 0);
+  s.bezierCurveTo(-0.26, -0.38, -0.5, -1.04, -0.52, -1.88);
+  s.lineTo(-0.37, -1.88);
+  s.bezierCurveTo(-0.39, -1.18, -0.22, -0.46, 0, 0);
+  const pts = s.getPoints(18).map((p) => [p.x, p.y] as [number, number]);
+  return { geometry: extrude(s), outline: flat(pts) };
+}
+
+/** Wobble a line the way a re-traced pencil drawing wobbles between frames. */
+function boil(base: number[], seed: number, amp: number): number[] {
+  if (amp === 0) return base;
+  const out = new Array<number>(base.length);
+  for (let i = 0; i < base.length; i += 3) {
+    const k = i / 3;
+    out[i] = base[i] + amp * (Math.sin(k * 0.9 + seed * 7.1) + Math.sin(k * 0.37 + seed * 3.3)) * 0.5;
+    out[i + 1] = base[i + 1] + amp * (Math.cos(k * 0.8 + seed * 5.3) + Math.sin(k * 0.29 + seed * 9.7)) * 0.5;
+    out[i + 2] = base[i + 2];
+  }
+  return out;
+}
+
+/**
+ * The logo's palm burst in four media, chosen by `scene.hero.progress`:
+ * 0 pencil test, 1 ink and paint (cel), 2 flat vector, 3 lit 3D.
+ */
+export function PalmBurst() {
+  const { viewport } = useThree();
+  const root = useRef<Group>(null);
+  const spin = useRef<Group>(null);
+  const bladeGroups = useRef<(Group | null)[]>([]);
+  const fills = useRef<(MeshLambertMaterial | null)[]>([]);
+  const inkLines = useRef<(Line2 | null)[]>([]);
+  const sketchLines = useRef<(Line2 | null)[]>([]);
+  const guides = useRef<Group>(null);
+  const trunkMesh = useRef<Mesh>(null);
+  const state = useRef({ age: 0, clock: 0, frame: -1, px: 0, py: 0 });
+
+  const blades = useMemo(() => buildFronds().map(makeBlade), []);
+  const trunk = useMemo(makeTrunk, []);
+  const colors = useMemo(() => blades.map((b) => new Color(b.hex)), [blades]);
+  const outlines = useMemo(() => [...blades.map((b) => b.outline), trunk.outline], [blades, trunk]);
+  const spokes = useMemo(
+    () => buildFronds().map((f) => frondPath({ ...f, curl: 0, length: 1.12 }, 1).map(([x, y]) => [x, y, 0] as [number, number, number])),
+    [],
+  );
+  const circle = useMemo(() => {
+    const pts: [number, number, number][] = [];
+    for (let i = 0; i <= 72; i++) pts.push([Math.cos((i / 72) * Math.PI * 2) * 1.03, Math.sin((i / 72) * Math.PI * 2) * 1.03, 0]);
+    return pts;
+  }, []);
+  const q = useMemo(() => new Quaternion(), []);
+  const tmp = useMemo(() => new Color(), []);
+
+  useFrame((_, dt) => {
+    const g = root.current;
+    if (!g) return;
+    const hero = scene.hero;
+    g.visible = hero.active;
+    if (!hero.active) return;
+
+    const s = state.current;
+    // Count time in small steps so one slow frame cannot skip the entrance.
+    const step = Math.min(dt, 0.05);
+    s.age += step;
+    s.clock += step;
+    const t = s.clock;
+    const still = scene.reducedMotion;
+    const appear = still ? 1 : smooth(s.age / 0.9);
+
+    const p = hero.progress;
+    const pencil = 1 - smooth(p);
+    const fill = smooth(p);
+    const lineOpacity = p <= 1 ? 1 : 1 - smooth(p - 1);
+    const solid = smooth(p - 2);
+
+    // Where the burst sits: beside the copy on wide screens, above it on narrow ones.
+    const narrow = viewport.width < viewport.height * 0.95;
+    const size = narrow ? viewport.width * 0.4 : Math.min(viewport.height * 0.36, viewport.width * 0.2);
+    const x = narrow ? viewport.width * 0.14 : viewport.width * 0.23;
+    const y = (narrow ? viewport.height * 0.2 : viewport.height * 0.1) - hero.offset * viewport.height;
+    s.px = MathUtils.damp(s.px, still ? 0 : scene.pointer.x, 4, dt);
+    s.py = MathUtils.damp(s.py, still ? 0 : scene.pointer.y, 4, dt);
+    g.position.set(x + s.px * 0.04 * (1 - solid), y - s.py * 0.04 * (1 - solid), 0);
+    g.scale.setScalar(size * (0.94 + 0.06 * appear));
+
+    if (spin.current) {
+      const sway = still ? 0 : Math.sin(t * 0.45) * 0.3;
+      spin.current.rotation.set(solid * (s.py * 0.22 - 0.12), solid * (s.px * 0.5 + sway), 0);
+    }
+
+    const depth = MathUtils.lerp(0.002, 0.1, solid);
+    if (trunkMesh.current) trunkMesh.current.scale.z = depth;
+    blades.forEach((b, i) => {
+      const bg = bladeGroups.current[i];
+      if (bg) {
+        const flutter = still ? 0 : Math.sin(t * 0.9 + i * 1.7) * 0.05;
+        q.setFromAxisAngle(b.axis, solid * (b.tilt + flutter));
+        bg.quaternion.copy(q);
+        bg.position.z = b.z;
+        bg.scale.z = depth;
+      }
+    });
+    fills.current.forEach((m, i) => {
+      if (!m) return;
+      const isTrunk = i === blades.length;
+      const base = isTrunk ? INK : colors[i];
+      m.color.copy(tmp.copy(base).multiplyScalar(solid * 0.5));
+      m.emissive.copy(base);
+      m.emissiveIntensity = 1 - 0.5 * solid;
+      m.opacity = fill * appear;
+      m.transparent = m.opacity < 0.999;
+      m.depthWrite = m.opacity > 0.5;
+    });
+
+    // Redraw the hand-drawn lines twelve times a second.
+    const frame = still ? 0 : Math.floor(t * FPS);
+    const redraw = frame !== s.frame;
+    s.frame = frame;
+    const amp = MathUtils.lerp(0.014, 0.006, clamp01(p)) * (p > 1 ? 1 - smooth(p - 1) : 1) * (still ? 0 : 1);
+    tmp.copy(GRAPHITE).lerp(INK, clamp01(p));
+    outlines.forEach((base, i) => {
+      const ink = inkLines.current[i];
+      const sketch = sketchLines.current[i];
+      if (ink) {
+        if (redraw) ink.geometry.setPositions(boil(base, frame * 0.61 + i, amp));
+        ink.material.color.copy(tmp);
+        ink.material.opacity = lineOpacity * appear;
+        ink.material.linewidth = MathUtils.lerp(1.5, 2.6, clamp01(p));
+        ink.visible = ink.material.opacity > 0.01;
+        ink.position.z = (i < blades.length ? blades[i].z : -0.01) + 0.004;
+      }
+      if (sketch) {
+        if (redraw) sketch.geometry.setPositions(boil(base, frame * 0.37 + i * 3.1 + 11, amp * 2.2));
+        sketch.material.opacity = pencil * 0.45 * appear;
+        sketch.visible = sketch.material.opacity > 0.01;
+        sketch.position.z = (i < blades.length ? blades[i].z : -0.01) + 0.004;
+      }
+    });
+
+    if (guides.current) {
+      guides.current.visible = pencil > 0.01;
+      guides.current.traverse((o) => {
+        const m = (o as Line2).material as Line2["material"] | undefined;
+        if (m && "linewidth" in m) m.opacity = pencil * 0.75 * appear;
+      });
+    }
+  });
+
+  return (
+    <group ref={root} visible={false}>
+      <group ref={spin}>
+        {/* Blue-pencil construction lines, visible only in the pencil test */}
+        <group ref={guides} position={[0, 0, -0.02]}>
+          <Line points={circle} color={BLUE_PENCIL} lineWidth={1} transparent />
+          {spokes.map((pts, i) => (
+            <Line key={i} points={pts} color={BLUE_PENCIL} lineWidth={1} transparent />
+          ))}
+          <Line points={[[-1.2, 0, 0], [1.2, 0, 0]]} color={BLUE_PENCIL} lineWidth={1} transparent />
+          <Line points={[[0, -1.2, 0], [0, 1.2, 0]]} color={BLUE_PENCIL} lineWidth={1} transparent />
+        </group>
+
+        {/* Trunk */}
+        <group position={[0, 0, -0.01]}>
+          <mesh ref={trunkMesh} geometry={trunk.geometry} scale={[1, 1, 0.002]}>
+            <meshLambertMaterial
+              ref={(m) => {
+                fills.current[blades.length] = m;
+              }}
+              transparent
+              opacity={0}
+            />
+          </mesh>
+        </group>
+
+        {blades.map((b, i) => (
+          <group
+            key={b.key}
+            ref={(el) => {
+              bladeGroups.current[i] = el;
+            }}
+          >
+            <mesh geometry={b.geometry} renderOrder={i}>
+              <meshLambertMaterial
+                ref={(m) => {
+                  fills.current[i] = m;
+                }}
+                transparent
+                opacity={0}
+              />
+            </mesh>
+          </group>
+        ))}
+
+        {outlines.map((pts, i) => (
+          <group key={i}>
+            <Line
+              ref={(l) => {
+                inkLines.current[i] = l as unknown as Line2;
+              }}
+              points={pts}
+              color="#414860"
+              lineWidth={1.5}
+              transparent
+              opacity={0}
+            />
+            <Line
+              ref={(l) => {
+                sketchLines.current[i] = l as unknown as Line2;
+              }}
+              points={pts}
+              color="#414860"
+              lineWidth={1}
+              transparent
+              opacity={0}
+            />
+          </group>
+        ))}
+      </group>
+    </group>
+  );
+}

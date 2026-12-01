@@ -1,0 +1,52 @@
+import { doors } from "@/content/doors";
+import { site } from "@/content/site";
+import { TransitionLink } from "@/components/transition/TransitionLink";
+import { PalmMark } from "@/components/Logo";
+
+export function Footer() {
+  return (
+    <footer className="on-ink above bg-ink text-paper">
+      <div className="wrap grid gap-12 py-16 md:grid-cols-[1.4fr_1fr_1fr] md:py-24">
+        <div>
+          <PalmMark size={72} trunk={false} />
+          <p className="display display-md mt-6 max-w-[14ch]">An animation studio in Houston, working everywhere.</p>
+        </div>
+        <div>
+          <h2 className="small font-semibold opacity-70">Who we work with</h2>
+          <ul className="mt-4 space-y-2">
+            {doors.map((d) => (
+              <li key={d.slug}>
+                <TransitionLink href={`/${d.slug}`} color={d.color} className="link">
+                  {d.audience}
+                </TransitionLink>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div>
+          <h2 className="small font-semibold opacity-70">Contact</h2>
+          <ul className="mt-4 space-y-2">
+            <li>
+              <a className="link" href={site.phoneHref}>
+                {site.phone}
+              </a>
+            </li>
+            <li>
+              <a className="link" href={`mailto:${site.email}`}>
+                {site.email}
+              </a>
+            </li>
+            <li className="pt-2 opacity-80">
+              {site.address.map((l) => (
+                <span key={l} className="block">
+                  {l}
+                </span>
+              ))}
+            </li>
+          </ul>
+        </div>
+      </div>
+      <p className="wrap small pb-8 opacity-60">© Keach Studio</p>
+    </footer>
+  );
+}

@@ -1,0 +1,101 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { Canvas, useThree } from "@react-three/fiber";
+import { PerformanceMonitor } from "@react-three/drei";
+import { PMREMGenerator } from "three";
+import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
+import { anyStageActive, onStageChange } from "@/lib/scene";
+import { PalmBurst } from "./PalmBurst";
+import { ExplodedMachine } from "./ExplodedMachine";
+
+type Mode = "pending" | "on" | "off";
+
+function webglAvailable(): boolean {
+  try {
+    return !!document.createElement("canvas").getContext("webgl2");
+  } catch {
+    return false;
+  }
+}
+
+/** Studio lighting generated in code, so nothing is fetched from a CDN. */
+function Lighting() {
+  const { gl, scene } = useThree();
+  useEffect(() => {
+    const pmrem = new PMREMGenerator(gl);
+    const env = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+    scene.environment = env;
+    return () => {
+      scene.environment = null;
+      env.dispose();
+      pmrem.dispose();
+    };
+  }, [gl, scene]);
+  return (
+    <>
+      <ambientLight intensity={0.7} />
+      <directionalLight position={[3, 4, 5]} intensity={2.2} />
+      <directionalLight position={[-4, -1, 2]} intensity={0.6} color="#9fd0ff" />
+    </>
+  );
+}
+
+/**
+ * The one WebGL canvas for the whole site. It stays mounted across page
+ * changes and only renders while a scene's section is near the viewport.
+ * If WebGL is missing or the context is lost, it removes itself and the
+ * pages fall back to their static artwork.
+ */
+export function SiteCanvas() {
+  const [mode, setMode] = useState<Mode>("pending");
+  const [running, setRunning] = useState(false);
+  const [maxDpr, setMaxDpr] = useState(1.75);
+
+  useEffect(() => {
+    setMode(webglAvailable() ? "on" : "off");
+  }, []);
+
+  useEffect(() => {
+    document.documentElement.dataset.canvas = mode;
+  }, [mode]);
+
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const update = () => {
+      clearTimeout(timer);
+      if (anyStageActive()) setRunning(true);
+      // Keep drawing briefly after the last scene leaves so it can hide itself.
+      else timer = setTimeout(() => setRunning(false), 400);
+    };
+    update();
+    const off = onStageChange(update);
+    return () => {
+      off();
+      clearTimeout(timer);
+    };
+  }, []);
+
+  if (mode !== "on") return null;
+
+  return (
+    <div aria-hidden className="pointer-events-none fixed inset-0 z-[5]">
+      <Canvas
+        flat
+        frameloop={running ? "always" : "never"}
+        dpr={[1, maxDpr]}
+        camera={{ fov: 35, position: [0, 0, 6], near: 0.1, far: 50 }}
+        gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
+        onCreated={({ gl }) => {
+          gl.localClippingEnabled = true;
+          gl.domElement.addEventListener("webglcontextlost", () => setMode("off"));
+        }}
+      >
+        <PerformanceMonitor onDecline={() => setMaxDpr(1)} />
+        <Lighting />
+        <PalmBurst />
+        <ExplodedMachine />
+      </Canvas>
+    </div>
+  );
+}

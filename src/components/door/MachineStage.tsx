@@ -1,0 +1,73 @@
+"use client";
+
+import { useRef } from "react";
+import { DemoLabel } from "@/components/ui/DemoLabel";
+import { PUMP_PARTS } from "@/lib/explode";
+import { useStage } from "@/lib/useStage";
+
+const STEPS = [
+  { until: 0.08, title: "Assembled", body: "A centrifugal pump as it sits on the skid: nothing to see from outside." },
+  { until: 0.66, title: "Taken apart along the shaft", body: "Each part moves out in the order it is assembled, so the build sequence reads at a glance." },
+  { until: 1.01, title: "Casing cut open", body: "With the volute cut in half, the impeller can be seen turning inside it." },
+];
+
+/**
+ * Scroll-driven exploded view. The pump is drawn by the shared 3D canvas;
+ * this component provides the runway, the copy and the parts list.
+ */
+export function MachineStage() {
+  const section = useRef<HTMLElement>(null);
+  const stage = useRef<HTMLDivElement>(null);
+  const shown = useRef(-1);
+  const steps = useRef<(HTMLLIElement | null)[]>([]);
+
+  useStage("machine", {
+    section,
+    stage,
+    onFrame: (p) => {
+      const index = STEPS.findIndex((s) => p < s.until);
+      if (index === shown.current) return;
+      shown.current = index;
+      steps.current.forEach((el, i) => el?.setAttribute("data-current", String(i === index)));
+    },
+  });
+
+  return (
+    <section ref={section} className="on-ink relative bg-ink text-paper motion-safe:h-[380svh]" aria-labelledby="machine-title">
+      <div ref={stage} className="sticky top-0 flex min-h-[100svh] flex-col justify-end overflow-hidden md:justify-center">
+        <div className="wrap above grid gap-6 pb-10 pt-[46svh] md:max-w-[46%] md:pb-0 md:pt-0">
+          <DemoLabel className="w-fit text-lime" />
+          <h2 id="machine-title" className="display display-lg">
+            Scroll to take a pump apart
+          </h2>
+          <ol className="grid gap-4">
+            {STEPS.map((s, i) => (
+              <li
+                key={s.title}
+                ref={(el) => {
+                  steps.current[i] = el;
+                }}
+                data-current={i === 0}
+                className="border-l-2 border-paper/25 pl-4 opacity-55 transition-[opacity,border-color] duration-300 data-[current=true]:border-lime data-[current=true]:opacity-100"
+              >
+                <h3 className="font-semibold">{s.title}</h3>
+                <p className="small max-w-[38ch] opacity-85">{s.body}</p>
+              </li>
+            ))}
+          </ol>
+          <div>
+            <h3 className="small font-semibold opacity-70">Parts, in assembly order</h3>
+            <ul className="small mt-2 flex flex-wrap gap-x-4 gap-y-1">
+              {PUMP_PARTS.map((p) => (
+                <li key={p.id}>{p.label}</li>
+              ))}
+            </ul>
+          </div>
+          <p className="small max-w-[44ch] opacity-70">
+            This pump is a generic model made for this page, not a client project. It is drawn live in your browser.
+          </p>
+        </div>
+      </div>
+    </section>
+  );
+}

@@ -1,26 +1,269 @@
 @import "tailwindcss";
+@import "@fontsource-variable/bricolage-grotesque/standard.css";
+@import "@fontsource-variable/instrument-sans/standard.css";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* Bases: cool animation paper and a blue-black ink */
+  --paper: #f1f5f7;
+  --paper-2: #e2e9ee;
+  --ink: #0c1022;
+  --graphite: #414860;
+  --blue-pencil: #5fa6e4;
+
+  /* The logo's fronds */
+  --teal: #12b0b3;
+  --jade: #21b89b;
+  --orange: #ff6f2c;
+  --olive: #c6c916;
+  --coral: #ff5547;
+  --magenta: #d2367c;
+  /* Darker magenta for fields that carry paper-coloured text */
+  --magenta-deep: #bd2a6d;
+  --blue: #2b8fcb;
+  --lime: #8ccb2a;
+  --sky: #2e9cc4;
+  --green: #3db54a;
+
+  --font-display: "Bricolage Grotesque Variable", "Arial Narrow", sans-serif;
+  --font-text: "Instrument Sans Variable", "Helvetica Neue", Arial, sans-serif;
+
+  --gutter: clamp(1.25rem, 4vw, 4rem);
+  --measure: 34rem;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-paper: var(--paper);
+  --color-paper-2: var(--paper-2);
+  --color-ink: var(--ink);
+  --color-graphite: var(--graphite);
+  --color-teal: var(--teal);
+  --color-jade: var(--jade);
+  --color-orange: var(--orange);
+  --color-olive: var(--olive);
+  --color-coral: var(--coral);
+  --color-magenta: var(--magenta);
+  --color-blue: var(--blue);
+  --color-lime: var(--lime);
+  --font-display: var(--font-display);
+  --font-text: var(--font-text);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-text);
+  font-size: 100%;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow-x: clip;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  min-height: 100svh;
+  overflow-x: clip;
+  font-size: 1.0625rem;
+  line-height: 1.55;
+}
+
+::selection {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+
+.on-ink :focus-visible {
+  outline-color: var(--paper);
+}
+
+/* Type ------------------------------------------------------------------ */
+
+.display {
+  font-family: var(--font-display);
+  font-variation-settings: "wdth" 78, "opsz" 96;
+  font-weight: 700;
+  line-height: 0.92;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+}
+
+.display-xl {
+  font-size: clamp(2.9rem, 8.4vw, 8.25rem);
+}
+
+.display-lg {
+  font-size: clamp(2.4rem, 5.6vw, 5.25rem);
+}
+
+.display-md {
+  font-size: clamp(1.75rem, 3.2vw, 2.75rem);
+  line-height: 1;
+}
+
+.lede {
+  font-size: clamp(1.125rem, 1.5vw, 1.375rem);
+  line-height: 1.45;
+  max-width: var(--measure);
+  text-wrap: pretty;
+}
+
+.small {
+  font-size: 0.9375rem;
+  line-height: 1.45;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Layout ---------------------------------------------------------------- */
+
+.wrap {
+  padding-inline: var(--gutter);
+}
+
+/* The canvas sits above section backgrounds and below anything marked .above */
+.above {
+  position: relative;
+  z-index: 10;
+}
+
+/* Lenis */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+/* Buttons --------------------------------------------------------------- */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 3.25rem;
+  padding: 0 1.6rem;
+  border-radius: 999px;
+  font-weight: 600;
+  font-size: 1rem;
+  line-height: 1;
+  white-space: nowrap;
+  transition: background-color 180ms ease, color 180ms ease, transform 260ms var(--ease-out);
+}
+.btn:active {
+  transform: scale(0.97);
+}
+.btn-primary {
+  background: var(--ink);
+  color: var(--paper);
+}
+.btn-primary:hover {
+  background: var(--btn-hover, var(--magenta));
+}
+.btn-secondary {
+  box-shadow: inset 0 0 0 2px currentColor;
+}
+.btn-secondary:hover {
+  background: var(--ink);
+  color: var(--paper);
+  box-shadow: inset 0 0 0 2px var(--ink);
+}
+.on-ink .btn-primary {
+  background: var(--paper);
+  color: var(--ink);
+}
+.on-ink .btn-primary:hover {
+  background: var(--lime);
+}
+.on-ink .btn-secondary:hover {
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: inset 0 0 0 2px var(--paper);
+}
+
+.link {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.2em;
+}
+.link:hover {
+  text-decoration-thickness: 4px;
+}
+
+/* Static burst: shown only when the 3D canvas cannot run ----------------- */
+
+.static-burst {
+  display: none;
+}
+html[data-canvas="off"] .static-burst {
+  display: block;
+}
+
+/* Drawn "on twos": 2D loops step instead of gliding ---------------------- */
+
+@keyframes door-a {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes door-shuffle {
+  0%, 100% { transform: translate(0, 0) rotate(0deg); }
+  33% { transform: translate(var(--dx, 10px), var(--dy, -8px)) rotate(var(--dr, 4deg)); }
+  66% { transform: translate(calc(var(--dx, 10px) * -0.6), calc(var(--dy, -8px) * 0.5)) rotate(calc(var(--dr, 4deg) * -1)); }
+}
+@keyframes door-spread {
+  0%, 15% { transform: translateX(0); }
+  55%, 85% { transform: translateX(var(--sx, 20px)); }
+  100% { transform: translateX(0); }
+}
+@keyframes door-travel {
+  from { offset-distance: 0%; }
+  to { offset-distance: 100%; }
+}
+@keyframes door-spin {
+  to { transform: rotate(360deg); }
+}
+
+.glyph * {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.glyph .shuffle {
+  animation: door-shuffle 2.4s steps(6) infinite;
+}
+.glyph .spread {
+  animation: door-spread 3.2s steps(16) infinite;
+}
+.glyph .travel {
+  animation: door-travel 3s steps(18) infinite;
+}
+.glyph .draw {
+  stroke-dasharray: var(--len, 300);
+  stroke-dashoffset: var(--len, 300);
+  animation: door-a 2.6s steps(14) infinite alternate;
+}
+.glyph .spin {
+  animation: door-spin 4s steps(24) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glyph * {
+    animation: none !important;
+  }
+  .glyph .draw {
+    stroke-dashoffset: 0;
+  }
+  .btn {
+    transition: none;
+  }
 }
