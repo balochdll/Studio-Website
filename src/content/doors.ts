@@ -129,8 +129,8 @@ const allDoors: Door[] = [
       { q: "Do we need an expert?", a: "For anything that shows how an event happened, plan on one. We work from their measurements and opinions, not our own." },
     ],
     mustNotSay: ["court-admissible", "win your case", "admissibility rate", "verdict", "guarantee"],
-    // The design keeps this page off at launch until a Texas litigator has read it.
-    // It is on in the prototype so the client can review it.
+    // Client decision, 1 December 2026: this page stays on, including at launch.
+    // A read by a Texas litigator is still recommended but no longer gates publishing.
     published: true,
   },
 ];
