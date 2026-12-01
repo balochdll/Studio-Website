@@ -137,6 +137,15 @@ body {
   z-index: 10;
 }
 
+/* Copy that sits under the palm burst on phones: a paper panel that fades in at the top,
+   so the trunk passes behind the text instead of through it. */
+@media (max-width: 767px) {
+  .burst-copy {
+    background: linear-gradient(to bottom, transparent, var(--paper) 3rem);
+    padding-top: 3rem;
+  }
+}
+
 /* Lenis */
 html.lenis,
 html.lenis body {

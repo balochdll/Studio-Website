@@ -61,7 +61,7 @@ export function Hero() {
           <PalmMark size={300} className="h-auto w-[44vw] max-w-[420px] md:w-[30vw]" />
         </div>
 
-        <div className="wrap above grid gap-8 pb-10 md:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] md:pb-14">
+        <div className="burst-copy wrap above grid gap-8 pb-10 md:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] md:pb-14">
           <div>
             <RevealText as="h1" className="display display-xl max-w-[11ch]">
               An animation studio for things that need explaining

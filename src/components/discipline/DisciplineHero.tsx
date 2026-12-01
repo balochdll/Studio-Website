@@ -27,7 +27,10 @@ export function DisciplineHero({ medium, kinetic, explode, children }: Props) {
       <div className="static-burst absolute right-[6vw] top-[14svh] text-ink max-md:right-[2vw] max-md:top-[12svh]">
         <PalmMark size={300} className="h-auto w-[44vw] max-w-[420px] md:w-[30vw]" />
       </div>
-      <div className="wrap above pb-10 pt-[46svh] md:max-w-[58%] md:pb-14 md:pt-32">{children}</div>
+      {/* The top padding leaves room for the burst; the panel starts where the copy does. */}
+      <div className="above pt-[42svh] md:max-w-[58%] md:pt-32">
+        <div className="burst-copy wrap pb-10 md:pb-14">{children}</div>
+      </div>
     </section>
   );
 }

@@ -224,11 +224,11 @@ export function PalmBurst() {
     }
 
     const depth = MathUtils.lerp(0.002, 0.1, solid);
-    // On narrow screens the copy sits under the burst, so the trunk is left out.
+    // On narrow screens the copy sits under the burst on a paper-coloured panel
+    // (.burst-copy), so the trunk runs down and disappears behind it.
     if (trunkMesh.current) {
       trunkMesh.current.scale.z = depth;
       trunkMesh.current.position.y = -0.3 * s.explode;
-      trunkMesh.current.visible = !narrow;
     }
     blades.forEach((b, i) => {
       const bg = bladeGroups.current[i];
@@ -269,13 +269,13 @@ export function PalmBurst() {
         if (redraw && ink.material.opacity > 0.01) boil(ink, base, frame * 0.61 + i, amp);
         ink.material.color.copy(tmp);
         ink.material.linewidth = MathUtils.lerp(1.5, 2.6, clamp01(p));
-        ink.visible = ink.material.opacity > 0.01 && !(narrow && i === blades.length);
+        ink.visible = ink.material.opacity > 0.01;
         ink.position.z = (i < blades.length ? blades[i].z : -0.01) + 0.004;
       }
       if (sketch) {
         sketch.material.opacity = pencil * 0.45 * shown;
         if (redraw && sketch.material.opacity > 0.01) boil(sketch, base, frame * 0.37 + i * 3.1 + 11, amp * 2.2);
-        sketch.visible = sketch.material.opacity > 0.01 && !(narrow && i === blades.length);
+        sketch.visible = sketch.material.opacity > 0.01;
         sketch.position.z = (i < blades.length ? blades[i].z : -0.01) + 0.004;
       }
     });

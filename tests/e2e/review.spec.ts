@@ -91,3 +91,17 @@ for (const path of ["/", "/industrial-3d-animation", "/legal-animation", "/agenc
     expect(offenders).toEqual([]);
   });
 }
+
+test("on a phone the hero text sits on a panel, so the palm's trunk passes behind it", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  const panel = page.locator("main .burst-copy").first();
+  const background = await panel.evaluate((el) => getComputedStyle(el).backgroundImage);
+  expect(background).toContain("linear-gradient");
+  // The panel covers the whole headline, so nothing drawn behind it can run through the words.
+  const p = (await panel.boundingBox())!;
+  const h = (await page.locator("h1").boundingBox())!;
+  expect(p.y).toBeLessThanOrEqual(h.y);
+  expect(p.y + p.height).toBeGreaterThanOrEqual(h.y + h.height);
+  expect(p.width).toBeGreaterThanOrEqual(389);
+});
