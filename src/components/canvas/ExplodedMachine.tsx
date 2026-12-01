@@ -90,11 +90,13 @@ export function ExplodedMachine() {
     s.shown = still ? target : MathUtils.damp(s.shown, target, narrow ? 3 : 12, dt);
     const p = s.shown;
 
-    const explode = clamp01((p - 0.06) / 0.56);
     const open = clamp01((p - 0.7) / 0.24);
+    // Parts spread out, then close most of the way back up while the casing is cut open,
+    // so the impeller ends up back inside it.
+    const explode = clamp01((p - 0.06) / 0.56) * (1 - 0.78 * open * open * (3 - 2 * open));
 
     const sizeA = narrow ? viewport.width * 0.2 : Math.min(viewport.height * 0.27, viewport.width * 0.13);
-    const sizeE = narrow ? viewport.width * 0.125 : Math.min(viewport.height * 0.19, viewport.width * 0.082);
+    const sizeE = narrow ? viewport.width * 0.125 : Math.min(viewport.height * 0.17, viewport.width * 0.07);
     const size = MathUtils.lerp(sizeA, sizeE, explode);
     const x = narrow ? 0 : viewport.width * 0.2;
     const y = (narrow ? viewport.height * 0.2 : 0) - stage.offset * viewport.height;
@@ -105,7 +107,7 @@ export function ExplodedMachine() {
     if (turn.current) {
       turn.current.rotation.set(0.3, -0.8 + p * 0.45 + s.px * 0.18, 0);
       // Keep the growing assembly centred as it spreads toward the drive end.
-      turn.current.position.x = -0.35 * explode;
+      turn.current.position.x = -0.95 * explode;
     }
 
     for (const part of PUMP_PARTS) {

@@ -26,6 +26,7 @@ function Lighting() {
     const pmrem = new PMREMGenerator(gl);
     const env = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
     scene.environment = env;
+    scene.environmentIntensity = 0.5;
     return () => {
       scene.environment = null;
       env.dispose();
@@ -34,9 +35,9 @@ function Lighting() {
   }, [gl, scene]);
   return (
     <>
-      <ambientLight intensity={0.7} />
-      <directionalLight position={[3, 4, 5]} intensity={2.2} />
-      <directionalLight position={[-4, -1, 2]} intensity={0.6} color="#9fd0ff" />
+      <ambientLight intensity={0.3} />
+      <directionalLight position={[3, 4, 5]} intensity={1.5} />
+      <directionalLight position={[-4, -1, 2]} intensity={0.45} color="#9fd0ff" />
     </>
   );
 }

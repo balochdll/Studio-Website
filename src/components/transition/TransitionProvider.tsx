@@ -105,6 +105,8 @@ export function TransitionProvider({ children }: { children: ReactNode }) {
   }, [pathname, reveal]);
 
   useEffect(() => {
+    registerMotion();
+    gsap.set(panels(), { yPercent: 105, visibility: "visible" });
     setState("idle");
     return () => {
       timeline.current?.kill();
@@ -115,7 +117,7 @@ export function TransitionProvider({ children }: { children: ReactNode }) {
   return (
     <TransitionContext.Provider value={{ go }}>
       {children}
-      <div ref={overlay} aria-hidden className="pointer-events-none fixed inset-0 z-[60] overflow-hidden">
+      <div ref={overlay} data-wipe aria-hidden className="pointer-events-none fixed inset-0 z-[60] overflow-hidden">
         {[...PANEL_COLORS, "var(--ink)"].map((c, i) => (
           <div
             key={i}
@@ -125,7 +127,9 @@ export function TransitionProvider({ children }: { children: ReactNode }) {
               height: "130vh",
               background: c,
               borderRadius: "50% / 12vh",
-              transform: "translateY(105%)",
+              // Parked below the screen by GSAP on mount. An inline transform here would be
+              // read by GSAP as a fixed pixel offset and the panels would never arrive.
+              visibility: "hidden",
             }}
           />
         ))}

@@ -135,7 +135,7 @@ export function PalmBurst() {
 
     const s = state.current;
     // Count time in small steps so one slow frame cannot skip the entrance.
-    const step = Math.min(dt, 0.05);
+    const step = Math.min(dt, 0.1);
     s.age += step;
     s.clock += step;
     const t = s.clock;
@@ -152,7 +152,7 @@ export function PalmBurst() {
     const narrow = viewport.width < viewport.height * 0.95;
     const size = narrow ? viewport.width * 0.4 : Math.min(viewport.height * 0.36, viewport.width * 0.2);
     const x = narrow ? viewport.width * 0.14 : viewport.width * 0.23;
-    const y = (narrow ? viewport.height * 0.2 : viewport.height * 0.1) - hero.offset * viewport.height;
+    const y = (narrow ? viewport.height * 0.24 : viewport.height * 0.1) - hero.offset * viewport.height;
     s.px = MathUtils.damp(s.px, still ? 0 : scene.pointer.x, 4, dt);
     s.py = MathUtils.damp(s.py, still ? 0 : scene.pointer.y, 4, dt);
     g.position.set(x + s.px * 0.04 * (1 - solid), y - s.py * 0.04 * (1 - solid), 0);
@@ -164,7 +164,11 @@ export function PalmBurst() {
     }
 
     const depth = MathUtils.lerp(0.002, 0.1, solid);
-    if (trunkMesh.current) trunkMesh.current.scale.z = depth;
+    // On narrow screens the copy sits under the burst, so the trunk is left out.
+    if (trunkMesh.current) {
+      trunkMesh.current.scale.z = depth;
+      trunkMesh.current.visible = !narrow;
+    }
     blades.forEach((b, i) => {
       const bg = bladeGroups.current[i];
       if (bg) {
@@ -179,7 +183,7 @@ export function PalmBurst() {
       if (!m) return;
       const isTrunk = i === blades.length;
       const base = isTrunk ? INK : colors[i];
-      m.color.copy(tmp.copy(base).multiplyScalar(solid * 0.5));
+      m.color.copy(tmp.copy(base).multiplyScalar(solid * 0.8));
       m.emissive.copy(base);
       m.emissiveIntensity = 1 - 0.5 * solid;
       m.opacity = fill * appear;
@@ -201,13 +205,13 @@ export function PalmBurst() {
         ink.material.color.copy(tmp);
         ink.material.opacity = lineOpacity * appear;
         ink.material.linewidth = MathUtils.lerp(1.5, 2.6, clamp01(p));
-        ink.visible = ink.material.opacity > 0.01;
+        ink.visible = ink.material.opacity > 0.01 && !(narrow && i === blades.length);
         ink.position.z = (i < blades.length ? blades[i].z : -0.01) + 0.004;
       }
       if (sketch) {
         if (redraw) sketch.geometry.setPositions(boil(base, frame * 0.37 + i * 3.1 + 11, amp * 2.2));
         sketch.material.opacity = pencil * 0.45 * appear;
-        sketch.visible = sketch.material.opacity > 0.01;
+        sketch.visible = sketch.material.opacity > 0.01 && !(narrow && i === blades.length);
         sketch.position.z = (i < blades.length ? blades[i].z : -0.01) + 0.004;
       }
     });

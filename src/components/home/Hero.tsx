@@ -32,7 +32,7 @@ export function Hero() {
       // Time is counted in small steps so a slow first frame cannot skip the pencil test.
       const now = performance.now();
       const i = intro.current;
-      i.age += Math.min(0.05, i.last ? (now - i.last) / 1000 : 0);
+      i.age += Math.min(0.1, i.last ? (now - i.last) / 1000 : 0);
       i.last = now;
       const t = scene.reducedMotion ? 1 : Math.min(1, Math.max(0, (i.age - INTRO_HOLD) / INTRO_LENGTH));
       const p = Math.max(t * t * (3 - 2 * t), scroll * 3);
@@ -72,7 +72,7 @@ export function Hero() {
             </div>
           </div>
 
-          <dl className="small tabular hidden self-end justify-self-end md:grid md:grid-cols-[auto_auto] md:gap-x-6 md:gap-y-1">
+          <dl className="small tabular hidden max-w-[17rem] self-end justify-self-end md:grid md:grid-cols-[auto_1fr] md:gap-x-5 md:gap-y-1">
             <dt className="opacity-60">Medium</dt>
             <dd className="font-semibold">
               <span ref={medium}>{MEDIA[0]}</span>

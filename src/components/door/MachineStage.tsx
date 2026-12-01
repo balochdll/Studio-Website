@@ -8,7 +8,7 @@ import { useStage } from "@/lib/useStage";
 const STEPS = [
   { until: 0.08, title: "Assembled", body: "A centrifugal pump as it sits on the skid: nothing to see from outside." },
   { until: 0.66, title: "Taken apart along the shaft", body: "Each part moves out in the order it is assembled, so the build sequence reads at a glance." },
-  { until: 1.01, title: "Casing cut open", body: "With the volute cut in half, the impeller can be seen turning inside it." },
+  { until: 1.01, title: "Casing cut open", body: "The parts close back up and the volute is cut in half, so the impeller can be seen turning inside it." },
 ];
 
 /**
@@ -35,7 +35,7 @@ export function MachineStage() {
   return (
     <section ref={section} className="on-ink relative bg-ink text-paper motion-safe:h-[380svh]" aria-labelledby="machine-title">
       <div ref={stage} className="sticky top-0 flex min-h-[100svh] flex-col justify-end overflow-hidden md:justify-center">
-        <div className="wrap above grid gap-6 pb-10 pt-[46svh] md:max-w-[46%] md:pb-0 md:pt-0">
+        <div className="wrap above grid gap-6 pb-8 pt-[42svh] md:max-w-[46%] md:pb-0 md:pt-0">
           <DemoLabel className="w-fit text-lime" />
           <h2 id="machine-title" className="display display-lg">
             Scroll to take a pump apart
@@ -51,7 +51,7 @@ export function MachineStage() {
                 className="border-l-2 border-paper/25 pl-4 opacity-55 transition-[opacity,border-color] duration-300 data-[current=true]:border-lime data-[current=true]:opacity-100"
               >
                 <h3 className="font-semibold">{s.title}</h3>
-                <p className="small max-w-[38ch] opacity-85">{s.body}</p>
+                <p className="small max-w-[38ch] opacity-85 max-md:hidden max-md:[[data-current=true]>&]:block">{s.body}</p>
               </li>
             ))}
           </ol>

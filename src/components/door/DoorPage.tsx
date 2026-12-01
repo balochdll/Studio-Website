@@ -39,7 +39,7 @@ export function DoorPage({ slug }: { slug: DoorSlug }) {
               </Button>
             </div>
           </div>
-          <div className="max-w-[26rem] justify-self-end max-md:hidden">
+          <div className="w-full max-w-[30rem] self-center justify-self-center max-md:hidden">
             <DoorGlyph slug={door.slug} />
           </div>
         </div>
