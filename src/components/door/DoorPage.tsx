@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/Button";
 import { RevealText } from "@/components/ui/RevealText";
 import { DoorGlyph } from "@/components/home/DoorGlyph";
 import { MachineStage } from "@/components/door/MachineStage";
+import { ScenarioStage } from "@/components/door/ScenarioStage";
 
 const WHO: Record<DoorSlug, string> = {
   "explainer-videos": "explainer",
@@ -50,6 +51,7 @@ export function DoorPage({ slug }: { slug: DoorSlug }) {
       </section>
 
       {door.demo === "machine" && <MachineStage />}
+      {door.demo === "scenario" && <ScenarioStage />}
 
       <section className="above bg-paper">
         <div className="wrap py-24 md:py-32">

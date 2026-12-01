@@ -2,7 +2,7 @@
 
 import { useEffect, type RefObject } from "react";
 import { gsap, prefersReducedMotion, registerMotion, ScrollTrigger } from "@/lib/motion";
-import { scene, setStageActive } from "@/lib/scene";
+import { scene, setStageActive, type StageKey } from "@/lib/scene";
 
 type Options = {
   /** Scroll runway: progress goes 0 to 1 as this element scrolls through the viewport. */
@@ -14,14 +14,14 @@ type Options = {
 };
 
 /** Stages currently near the viewport, per scene. Two sections may share one scene. */
-const near: Record<"hero" | "machine", Set<symbol>> = { hero: new Set(), machine: new Set() };
+const near: Record<StageKey, Set<symbol>> = { hero: new Set(), machine: new Set(), scenario: new Set() };
 
 /**
  * Connects a sticky DOM stage to its 3D scene: scroll progress, position and
  * visibility. Several stages can drive the same scene; only the one near the
  * viewport writes to it.
  */
-export function useStage(key: "hero" | "machine", { section, stage, onFrame }: Options) {
+export function useStage(key: StageKey, { section, stage, onFrame }: Options) {
   useEffect(() => {
     registerMotion();
     const sectionEl = section.current;

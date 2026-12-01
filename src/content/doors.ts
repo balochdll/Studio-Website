@@ -20,7 +20,7 @@ export type Door = {
   questions: { q: string; a: string }[];
   /** Phrases the page must never use. Checked by a test. */
   mustNotSay: string[];
-  demo?: "machine";
+  demo?: "machine" | "scenario";
   /** Set to false to take the page out of the site and its navigation. */
   published: boolean;
 };
@@ -130,6 +130,7 @@ const allDoors: Door[] = [
       { q: "Do we need an expert?", a: "For anything that shows how an event happened, plan on one. We work from their measurements and opinions, not our own." },
     ],
     mustNotSay: ["court-admissible", "win your case", "admissibility rate", "verdict", "guarantee"],
+    demo: "scenario",
     // Client decision, 1 December 2026: this page stays on, including at launch.
     // A read by a Texas litigator is still recommended but no longer gates publishing.
     published: true,

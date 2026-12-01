@@ -14,6 +14,7 @@ import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment
 import { anyStageActive, onStageChange } from "@/lib/scene";
 import { PalmBurst } from "./PalmBurst";
 import { ExplodedMachine } from "./ExplodedMachine";
+import { ScenarioScene } from "./ScenarioScene";
 
 type Mode = "pending" | "on" | "off";
 
@@ -149,6 +150,7 @@ export function SiteCanvas() {
           <Lighting />
           <PalmBurst />
           <ExplodedMachine />
+          <ScenarioScene />
         </Canvas>
       </CanvasBoundary>
     </div>
