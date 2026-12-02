@@ -84,6 +84,7 @@ for (const path of ["/", "/industrial-3d-animation", "/legal-animation", "/agenc
         const r = el.getBoundingClientRect();
         if (r.width === 0 || r.height === 0) continue;
         if (el.closest("svg") && el.tagName !== "svg") continue; // animated strokes inside a drawing
+        if (el.closest(".work-reel")) continue; // the film strip runs off both edges on purpose; its section clips it
         if (r.right > window.innerWidth + 1 || r.left < -1) out.push(`${el.tagName}.${el.className}`.slice(0, 80));
       }
       return out.slice(0, 5);

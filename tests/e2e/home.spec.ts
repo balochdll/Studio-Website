@@ -8,6 +8,7 @@ test("the homepage has its sections in the designed order", async ({ page }) => 
   const flat = headings.map((h) => h.replace(/\s+/g, " ").trim());
   expect(flat).toEqual([
     "Four kinds of client, four ways in",
+    "Films we have made",
     "One subject, five ways to make it",
     "Take a pump apart by scrolling",
     "How a project runs",

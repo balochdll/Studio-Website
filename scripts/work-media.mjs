@@ -27,6 +27,6 @@ const even = (w) => `scale=${w}:-2:flags=lanczos`;
 
 ff("-ss", String(start + length / 2), "-i", src, "-frames:v", "1", "-vf", even(Math.min(width, 960)), "-q:v", "4", `${out}/poster.jpg`);
 ff("-ss", String(start), "-t", String(length), "-i", src, "-an", "-vf", `${even(Math.min(width, 640))},fps=24`, "-c:v", "libx264", "-crf", "30", "-preset", "slow", "-pix_fmt", "yuv420p", "-movflags", "+faststart", `${out}/preview.mp4`);
-ff("-i", src, "-vf", even(Math.min(width, 1280)), "-c:v", "libx264", "-crf", "26", "-preset", "slow", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart", `${out}/film.mp4`);
+ff("-i", src, "-vf", even(Math.min(width, 1280)), "-c:v", "libx264", "-crf", "28", "-preset", "medium", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "96k", "-movflags", "+faststart", `${out}/film.mp4`);
 
 console.log(JSON.stringify({ slug, aspect: Number((width / height).toFixed(3)), duration: Math.round(duration) }));

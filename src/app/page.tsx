@@ -21,7 +21,7 @@ export default function Home() {
     <>
       <Hero />
       <Doors />
-      <WorkReel items={shownWork} />
+      <WorkReel items={shownWork.slice(0, 8)} />
       <Disciplines />
       <Demonstration />
       <Process />

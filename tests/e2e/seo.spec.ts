@@ -5,8 +5,9 @@ import { articles } from "../../src/content/journal";
 import { redirects } from "../../src/content/redirects";
 import { site } from "../../src/content/site";
 import { sitePaths } from "../../src/lib/seo";
+import { hasWork } from "../../src/content/work";
 
-const paths = sitePaths(doors, disciplines, articles);
+const paths = [...sitePaths(doors, disciplines, articles), ...(hasWork ? ["/work"] : [])];
 
 test("old WordPress addresses redirect to their new pages", async ({ request }) => {
   for (const r of redirects.filter((x) => !x.source.includes(":"))) {

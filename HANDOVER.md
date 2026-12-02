@@ -88,20 +88,21 @@ Unit tests cover the geometry, the brief validation and email, and the demonstra
 - `docs/research/`: competitor, buyer-group and animation-library research
 - `README.md`: how to run the project
 
-## Work page (built, switched off until films are cleared)
+## Work page
 
 The Work page (`/work`), a strip of films on the homepage and a row of films on each
-discipline page are built. None of it is visible on the live site yet: a film shows only
-when its entry in `src/content/work.ts` has `cleared: true`, meaning the studio has
-confirmed it made the film and the client allows it to be shown. While nothing is cleared,
-`/work` is a 404, nothing links to it, and the old `/portfolio` address still goes home.
+discipline page show 27 films from the studio's "Animation Portfolio" Drive folder.
 
-- Preview locally with every film showing: `NEXT_PUBLIC_WORK_PREVIEW=1 npm run dev`.
-  Never set that variable on the live site.
+- The studio cleared them on 2 December 2026 with this rule: any film carrying another
+  studio's watermark or credit is not ours; the rest may be shown. Three were left out under
+  that rule (see the note in `src/content/work.ts`). The films show client brands; no client
+  is named in the site's own text, because none has been asked.
+- A film shows only when its entry in `src/content/work.ts` has `cleared: true`. Set it to
+  false to take one down. With none cleared, `/work` is a 404 and nothing links to it.
 - Add a film: `node scripts/work-media.mjs <source file> <slug>` (needs ffmpeg) writes a
   still, a six-second silent loop and a 720p film to `public/work/<slug>/`; add the entry
   it prints to `src/content/work.ts`.
-- `public/work/` is git-ignored for now so uncleared films are never published. Remove that
-  line from `.gitignore` and commit the folder once films are cleared.
-- Films longer than a couple of minutes should go on a video host (Mux or similar) rather
-  than in the repository.
+- The films live in the repository (about 150 MB). If the collection grows, move the full
+  films to a video host (Mux or similar) and keep only stills and loops here.
+- Preview uncleared films locally with `NEXT_PUBLIC_WORK_PREVIEW=1 npm run dev`. Never set
+  that variable on the live site.
