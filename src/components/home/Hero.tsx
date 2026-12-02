@@ -61,7 +61,7 @@ export function Hero() {
           <PalmMark size={300} className="h-auto w-[44vw] max-w-[420px] md:w-[30vw]" />
         </div>
 
-        <div data-stage-copy="230" className="burst-copy wrap above grid gap-8 pb-10 md:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] md:pb-14">
+        <div data-stage-copy="200" className="burst-copy wrap above grid gap-8 pb-10 md:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] md:pb-14">
           <div>
             {/* On phones the headline runs the full width, so it takes fewer lines and leaves room for the tree. */}
             <RevealText as="h1" className="hero-title display display-xl md:max-w-[11ch]">
