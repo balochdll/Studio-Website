@@ -6,6 +6,7 @@ import { pageMeta } from "@/lib/seo";
 import { Button } from "@/components/ui/Button";
 import { RevealText } from "@/components/ui/RevealText";
 import { DoorGlyph } from "@/components/home/DoorGlyph";
+import { AssetStages } from "@/components/AssetStages";
 import { MachineStage } from "@/components/door/MachineStage";
 import { ScenarioStage } from "@/components/door/ScenarioStage";
 import { ExplainerStage } from "@/components/door/ExplainerStage";
@@ -54,6 +55,7 @@ export function DoorPage({ slug }: { slug: DoorSlug }) {
       </section>
 
       {door.demo === "machine" && <MachineStage />}
+      {door.demo === "machine" && <AssetStages />}
       {door.demo === "scenario" && <ScenarioStage />}
       {door.demo === "explainer" && <ExplainerStage />}
       {door.demo === "cel" && <CelStage />}

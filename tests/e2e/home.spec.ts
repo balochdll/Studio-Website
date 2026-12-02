@@ -68,3 +68,33 @@ test("without WebGL the disciplines are a plain readable list @nowebgl", async (
   for (let i = 0; i < 5; i++) await expect(bodies.nth(i)).toBeVisible();
   expect(await section.evaluate((el) => el.getBoundingClientRect().height)).toBeLessThanOrEqual(800 * 1.6);
 });
+
+test("the process has six steps, each with a drawing and something the client approves", async ({ page }) => {
+  await page.goto("/");
+  const steps = page.locator("section:has(#process-title):visible [data-step]");
+  await expect(steps).toHaveCount(6);
+  for (let i = 0; i < 6; i++) {
+    await expect(steps.nth(i).locator("svg[data-pv]")).toBeVisible();
+    await expect(steps.nth(i).getByText(/^You approve: /)).toBeVisible();
+  }
+  await expect(steps.nth(3)).toContainText("Modelling, materials and textures, rigging");
+});
+
+test("the process drawings animate while on screen", async ({ page }) => {
+  await page.goto("/");
+  const svg = page.locator("section:has(#process-title):visible svg[data-pv=script]");
+  await svg.scrollIntoViewIfNeeded();
+  const tick = svg.locator('[data-a="pop"]');
+  const scale = () => tick.evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).a);
+  await expect.poll(scale, { timeout: 8000 }).toBeLessThan(0.2);
+  await expect.poll(scale, { timeout: 8000 }).toBeGreaterThan(0.9);
+});
+
+test("the 3D pages explain how a model is built", async ({ page }) => {
+  for (const path of ["/3d-animation", "/industrial-3d-animation"]) {
+    await page.goto(path);
+    const list = page.locator("section:has(#asset-stages-title):visible ol > li");
+    await expect(list).toHaveCount(6);
+    await expect(list.nth(1)).toContainText("Modelling");
+  }
+});

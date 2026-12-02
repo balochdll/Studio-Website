@@ -511,3 +511,35 @@ button.btn:disabled {
     display: none;
   }
 }
+
+/* Process drawings ------------------------------------------------------- */
+
+/* Continuous touches inside the looping drawings: the palm sways, the sound bars pulse. */
+@keyframes pv-sway {
+  from {
+    rotate: -5deg;
+  }
+  to {
+    rotate: 5deg;
+  }
+}
+@keyframes pv-bar {
+  from {
+    scale: 1 0.45;
+  }
+  to {
+    scale: 1 1;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-animated] .pv-sway {
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+    animation: pv-sway 1.8s ease-in-out infinite alternate;
+  }
+  [data-animated] .pv-bar {
+    transform-box: fill-box;
+    transform-origin: 50% 50%;
+    animation: pv-bar 0.7s ease-in-out infinite alternate;
+  }
+}

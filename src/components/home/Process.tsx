@@ -1,29 +1,65 @@
 "use client";
 
 import { useRef } from "react";
-import { site } from "@/content/site";
-import { gsap, prefersReducedMotion, registerMotion, useGSAP } from "@/lib/motion";
+import { processIntro, processSteps } from "@/content/process";
+import { gsap, prefersReducedMotion, registerMotion, ScrollTrigger, useGSAP } from "@/lib/motion";
+import { ProcessVisual } from "./ProcessVisual";
 
-const STAGES = [
-  { title: "Brief and script", body: "We agree what the film has to do, then write it. You approve the words before anything is drawn.", tasks: ["Consultation", "Script", "References"] },
-  { title: "Storyboard and style", body: "Every shot sketched in order, with finished frames that show the look.", tasks: ["Storyboard", "Styleframes", "Animatic"] },
-  { title: "Animation", body: "The film is built in agreed stages, with a review at each.", tasks: ["Layout and blocking", "Modelling and rigging", "Animation", "Lighting and rendering"] },
-  { title: "Sound and delivery", body: "Voice, music and sound, then files sized for wherever the film will run.", tasks: ["Voice-over", "Music and sound design", "Edit and grade", "Final files"] },
-];
+/** Builds one drawing's loop from its data-a / data-at marks. */
+function buildLoop(svg: SVGSVGElement) {
+  const tl = gsap.timeline({ repeat: -1, repeatDelay: 1.6, paused: true });
+  for (const el of svg.querySelectorAll<SVGElement>("[data-a]")) {
+    const at = Number(el.dataset.at ?? 0);
+    const dur = Number(el.dataset.dur ?? 0);
+    switch (el.dataset.a) {
+      case "draw":
+        // Hidden until its turn: a round line cap would otherwise leave a dot where the stroke starts.
+        tl.set(el, { opacity: 0 }, 0);
+        tl.set(el, { opacity: 1 }, at);
+        tl.fromTo(el, { strokeDasharray: 1, strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: dur || 0.6, ease: "power2.out" }, at);
+        break;
+      case "pop":
+        tl.fromTo(el, { scale: 0, transformOrigin: "50% 50%" }, { scale: 1, duration: dur || 0.45, ease: "back.out(1.8)" }, at);
+        break;
+      case "grow":
+        tl.fromTo(el, { scaleX: 0, transformOrigin: "0% 50%" }, { scaleX: 1, duration: dur || 0.4, ease: "power2.out" }, at);
+        break;
+      case "fade":
+        tl.fromTo(el, { opacity: 0 }, { opacity: 1, duration: dur || 0.4 }, at);
+        break;
+      case "out":
+        tl.to(el, { opacity: 0, duration: 0.3 }, at);
+        break;
+      case "move":
+        tl.fromTo(el, { x: 0 }, { x: Number(el.dataset.x), duration: dur || 2, ease: "none" }, at);
+        break;
+    }
+  }
+  return tl;
+}
 
-/** How a project runs. A rule draws across the four stages as they scroll into view. */
+/** How a project runs: six steps, each with a drawing that plays while it is on screen. */
 export function Process() {
   const root = useRef<HTMLElement>(null);
 
   useGSAP(
     () => {
       registerMotion();
-      if (prefersReducedMotion()) return;
+      if (prefersReducedMotion()) {
+        // No motion: jump each drawing to its finished state.
+        for (const svg of gsap.utils.toArray<SVGSVGElement>("[data-pv]")) buildLoop(svg).repeat(0).progress(1);
+        return;
+      }
+      root.current?.setAttribute("data-animated", "");
       gsap.fromTo(
         "[data-rule]",
         { scaleX: 0 },
         { scaleX: 1, ease: "none", scrollTrigger: { trigger: "[data-rule]", start: "top 85%", end: "top 35%", scrub: true } },
       );
+      for (const svg of gsap.utils.toArray<SVGSVGElement>("[data-pv]")) {
+        const tl = buildLoop(svg);
+        ScrollTrigger.create({ trigger: svg, start: "top 90%", end: "bottom 5%", onToggle: (self) => (self.isActive ? tl.play() : tl.pause()) });
+      }
     },
     { scope: root },
   );
@@ -35,25 +71,34 @@ export function Process() {
           <h2 id="process-title" className="display display-lg max-w-[12ch]">
             How a project runs
           </h2>
-          <p className="lede self-end">
-            Four stages, each ending with something you approve. Most projects take {site.typicalTimeline}, depending
-            on length and style.
-          </p>
+          <p className="lede self-end">{processIntro}</p>
         </div>
         <div data-rule className="mt-14 h-[3px] origin-left bg-ink" />
-        <ol className="mt-8 grid gap-x-10 gap-y-12 md:grid-cols-2 xl:grid-cols-4">
-          {STAGES.map((s, i) => (
-            <li key={s.title}>
-              <span className="display tabular block text-[3.5rem] text-magenta" aria-hidden>
-                {i + 1}
-              </span>
-              <h3 className="display display-md mt-2">{s.title}</h3>
-              <p className="mt-3 max-w-[34ch]">{s.body}</p>
-              <ul className="small mt-4 grid gap-1">
-                {s.tasks.map((t) => (
-                  <li key={t}>{t}</li>
-                ))}
-              </ul>
+        <ol className="mt-10 grid gap-x-8 gap-y-16 md:grid-cols-2 xl:grid-cols-3">
+          {processSteps.map((s, i) => (
+            <li key={s.key} data-step={s.key}>
+              <ProcessVisual step={s.key} />
+              <div className="mt-6 flex items-baseline gap-4">
+                <span className="display tabular text-[3.5rem] leading-none text-magenta" aria-hidden>
+                  {i + 1}
+                </span>
+                <h3 className="display display-md">{s.title}</h3>
+              </div>
+              <p className="mt-4 max-w-[40ch]">{s.body}</p>
+              {s.differs.length > 0 && (
+                <dl className="small mt-4 grid gap-2">
+                  {s.differs.map(([style, what]) => (
+                    <div key={style}>
+                      <dt className="inline font-semibold">{style}: </dt>
+                      <dd className="inline">{what}</dd>
+                    </div>
+                  ))}
+                </dl>
+              )}
+              <p className="small mt-5 inline-flex items-center gap-2 rounded-full bg-ink px-3.5 py-1.5 font-semibold text-paper">
+                <span className="size-2 rounded-full bg-lime" aria-hidden />
+                You approve: {s.approve.charAt(0).toLowerCase() + s.approve.slice(1)}
+              </p>
             </li>
           ))}
         </ol>

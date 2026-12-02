@@ -10,6 +10,7 @@ import { TransitionLink } from "@/components/transition/TransitionLink";
 import { DisciplineHero } from "./DisciplineHero";
 import { shownWork } from "@/content/work";
 import { WorkGallery } from "@/components/work/WorkGallery";
+import { AssetStages } from "@/components/AssetStages";
 import { CelStage } from "@/components/door/CelStage";
 
 export function disciplineMetadata(slug: DisciplineSlug): Metadata {
@@ -68,6 +69,7 @@ export function DisciplinePage({ slug }: { slug: DisciplineSlug }) {
       </section>
 
       {d.slug === "character-and-cel-animation" && <CelStage />}
+      {d.slug === "3d-animation" && <AssetStages />}
 
       {films.length > 0 && (
         <section className="above bg-paper-2">
