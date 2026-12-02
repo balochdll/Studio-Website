@@ -1,5 +1,6 @@
 import { disciplines } from "@/content/disciplines";
 import { doors } from "@/content/doors";
+import { hasWork } from "@/content/work";
 import { site } from "@/content/site";
 import { TransitionLink } from "@/components/transition/TransitionLink";
 import { PalmMark } from "@/components/Logo";
@@ -54,6 +55,13 @@ export function Footer() {
                 The studio in Houston
               </TransitionLink>
             </li>
+            {hasWork && (
+              <li>
+                <TransitionLink href="/work" className="link">
+                  Work
+                </TransitionLink>
+              </li>
+            )}
             <li>
               <TransitionLink href="/journal" className="link">
                 Journal

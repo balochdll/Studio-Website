@@ -8,6 +8,8 @@ import { Button } from "@/components/ui/Button";
 import { RevealText } from "@/components/ui/RevealText";
 import { TransitionLink } from "@/components/transition/TransitionLink";
 import { DisciplineHero } from "./DisciplineHero";
+import { shownWork } from "@/content/work";
+import { WorkGallery } from "@/components/work/WorkGallery";
 import { CelStage } from "@/components/door/CelStage";
 
 export function disciplineMetadata(slug: DisciplineSlug): Metadata {
@@ -18,6 +20,7 @@ export function disciplineMetadata(slug: DisciplineSlug): Metadata {
 export function DisciplinePage({ slug }: { slug: DisciplineSlug }) {
   const d = getDiscipline(slug);
   if (!d) notFound();
+  const films = shownWork.filter((w) => w.discipline === d.slug);
   const related = doors.filter((door) => d.doors.includes(door.slug));
   const schema = {
     "@context": "https://schema.org",
@@ -65,6 +68,20 @@ export function DisciplinePage({ slug }: { slug: DisciplineSlug }) {
       </section>
 
       {d.slug === "character-and-cel-animation" && <CelStage />}
+
+      {films.length > 0 && (
+        <section className="above bg-paper-2">
+          <div className="wrap py-24 md:py-32">
+            <div className="mb-12 flex flex-wrap items-end justify-between gap-6">
+              <h2 className="display display-lg max-w-[14ch]">{d.name} we have made</h2>
+              <Button href="/work" variant="secondary">
+                See all the work
+              </Button>
+            </div>
+            <WorkGallery items={films} />
+          </div>
+        </section>
+      )}
 
       <section className="above bg-paper">
         <div className="wrap grid gap-10 py-24 md:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)] md:py-32">

@@ -439,3 +439,75 @@ button.btn:disabled {
   opacity: 0.6;
   cursor: progress;
 }
+
+/* Work ------------------------------------------------------------------ */
+
+/* A film tile: a ring in its discipline's colour on hover, and a "Play" badge that follows the pointer. */
+.work-tile {
+  outline: 3px solid transparent;
+  outline-offset: 3px;
+  transition: outline-color 0.25s;
+  cursor: pointer;
+}
+.work-tile:hover,
+.work-tile:focus-visible {
+  outline-color: var(--tile);
+}
+.work-play {
+  position: absolute;
+  left: var(--px, 50%);
+  top: var(--py, 45%);
+  translate: -50% -50%;
+  scale: 0.4;
+  opacity: 0;
+  display: grid;
+  place-items: center;
+  width: 5rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--tile);
+  color: var(--ink);
+  font-weight: 700;
+  pointer-events: none;
+  transition: scale 0.3s cubic-bezier(0.2, 0.9, 0.3, 1.3), opacity 0.2s;
+}
+.work-tile:hover .work-play,
+.work-tile:focus-visible .work-play {
+  scale: 1;
+  opacity: 1;
+}
+/* Touch screens have no hover: the badge stays on, smaller, so the tile reads as playable. */
+@media (hover: none) {
+  .work-play {
+    scale: 1;
+    opacity: 1;
+    width: 3.5rem;
+    font-size: 0.875rem;
+  }
+}
+
+/* The homepage strip drifts sideways; its list is doubled so the loop has no seam. */
+@keyframes work-reel {
+  to {
+    transform: translateX(calc(-50% - 0.625rem));
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .work-reel {
+    animation: work-reel 60s linear infinite;
+  }
+  .work-reel:hover,
+  .work-reel:focus-within {
+    animation-play-state: paused;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .work-reel {
+    width: auto;
+    overflow-x: auto;
+    padding-right: var(--gutter);
+  }
+  .work-reel > [aria-hidden] {
+    display: none;
+  }
+}

@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { disciplines } from "@/content/disciplines";
 import { doors } from "@/content/doors";
 import { site } from "@/content/site";
+import { hasWork } from "@/content/work";
 import { TransitionLink } from "@/components/transition/TransitionLink";
 import { setScrollLocked } from "@/components/SmoothScroll";
 
@@ -93,6 +94,11 @@ export function MobileMenu() {
             </ul>
           </nav>
           <div className="grid gap-3 pb-6">
+            {hasWork && (
+              <TransitionLink href="/work" onClick={close} className="btn btn-secondary">
+                See the work
+              </TransitionLink>
+            )}
             <TransitionLink
               href="/start-a-project"
               onClick={close}

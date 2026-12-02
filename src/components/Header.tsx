@@ -1,4 +1,5 @@
 import { doors } from "@/content/doors";
+import { hasWork } from "@/content/work";
 import { TransitionLink } from "@/components/transition/TransitionLink";
 import { Logo } from "@/components/Logo";
 import { MobileMenu } from "@/components/MobileMenu";
@@ -29,6 +30,16 @@ export function Header() {
               Services
             </TransitionLink>
           </li>
+          {hasWork && (
+            <li>
+              <TransitionLink
+                href="/work"
+                className="block rounded-full px-4 py-2.5 text-[0.9375rem] font-medium hover:bg-ink hover:text-paper"
+              >
+                Work
+              </TransitionLink>
+            </li>
+          )}
           {doors.map((d) => (
             <li key={d.slug}>
               <TransitionLink
