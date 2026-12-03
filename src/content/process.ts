@@ -1,3 +1,4 @@
+import type { DisciplineSlug } from "./disciplines";
 import { site } from "./site";
 
 /**
@@ -78,3 +79,52 @@ export const assetStages: { title: string; body: string }[] = [
   { title: "Environment and props", body: "The setting the subject sits in, whether a studio backdrop, a factory floor or a room, and anything else in shot." },
   { title: "Look sign-off", body: "One fully lit still of the finished asset. You approve it before animation starts." },
 ];
+
+/** Which drawings a set of steps uses: every style side by side, or one service's own. */
+export type ProcessLook = "all" | DisciplineSlug;
+
+const CAD = " We also collect CAD files, drawings, photos or the product itself to build from.";
+const BLOCKS = " For this kind of film the rough version uses simple block shapes, which sets the camera moves.";
+
+/** What steps one, three, four and five mean for each service. Steps two and six are the same for all. */
+const SERVICE: Record<DisciplineSlug, { brief?: string; storyboard?: string; assets: string; animation: string }> = {
+  "2d-animation": {
+    assets: "Styleframes show exactly how the film will look. Then the characters, backgrounds and graphics are illustrated, ready to move. You approve the look before anything is animated.",
+    animation: "Rough motion first, so you can judge the timing, then the final pass. A review at each.",
+  },
+  "motion-graphics": {
+    assets: "Styleframes set the type, colour and layout. Icons, charts, logos and interface screens are built as layers that can move. You approve the look before anything is animated.",
+    animation: "Type, shapes and screens are animated to the voice or the music. Rough motion first, then final, with a review at each.",
+  },
+  "character-and-cel-animation": {
+    assets: "Character sheets fix how each character looks from every angle, and the backgrounds are painted. You approve the look before anything is animated.",
+    animation: "Key drawings first, then the in-betweens, then ink and paint. Every frame is drawn, and there is a review at each stage.",
+  },
+  "3d-animation": {
+    brief: CAD,
+    storyboard: BLOCKS,
+    assets: "Everything on screen is modelled, given its materials and textures, and rigged if it has to move. Then the environment and props are built. One lit still shows the finished look, and you approve it before animation starts.",
+    animation: "Animation, then lighting, rendering and compositing, with a review at each.",
+  },
+  "product-animation": {
+    brief: CAD,
+    storyboard: BLOCKS,
+    assets: "Your product is modelled from your CAD or photographs, with its materials, finishes and labels. One lit still shows the finished look, and you approve it before animation starts.",
+    animation: "Camera moves, exploded views and cutaways are animated, then lit, rendered and composited, with a review at each.",
+  },
+};
+
+/** The six steps as they apply to one service. */
+export function processFor(slug: DisciplineSlug): ProcessStep[] {
+  const own = SERVICE[slug];
+  return processSteps.map((step) => {
+    const base = { ...step, differs: [] };
+    if (step.key === "brief") return { ...base, body: step.body + (own.brief ?? "") };
+    if (step.key === "storyboard") return { ...base, body: step.body + (own.storyboard ?? "") };
+    if (step.key === "assets") return { ...base, body: own.assets };
+    if (step.key === "animation") return { ...base, body: own.animation };
+    return base;
+  });
+}
+
+export const serviceProcessIntro = `The same six steps as every project, each ending with something you approve. Most projects take ${site.typicalTimeline}, depending on length and style.`;

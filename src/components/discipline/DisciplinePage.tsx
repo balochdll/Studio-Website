@@ -10,8 +10,18 @@ import { TransitionLink } from "@/components/transition/TransitionLink";
 import { DisciplineHero } from "./DisciplineHero";
 import { shownWork } from "@/content/work";
 import { WorkGallery } from "@/components/work/WorkGallery";
+import { processFor, serviceProcessIntro } from "@/content/process";
+import { ProcessSection } from "@/components/home/Process";
 import { AssetStages } from "@/components/AssetStages";
 import { CelStage } from "@/components/door/CelStage";
+
+const PROCESS_NAME: Record<DisciplineSlug, string> = {
+  "2d-animation": "2D animation",
+  "3d-animation": "3D animation",
+  "motion-graphics": "motion graphics",
+  "character-and-cel-animation": "cel animation",
+  "product-animation": "product animation",
+};
 
 export function disciplineMetadata(slug: DisciplineSlug): Metadata {
   const d = getDiscipline(slug);
@@ -69,6 +79,7 @@ export function DisciplinePage({ slug }: { slug: DisciplineSlug }) {
       </section>
 
       {d.slug === "character-and-cel-animation" && <CelStage />}
+      <ProcessSection title={`How a ${PROCESS_NAME[d.slug]} project runs`} intro={serviceProcessIntro} steps={processFor(d.slug)} look={d.slug} />
       {d.slug === "3d-animation" && <AssetStages />}
 
       {films.length > 0 && (

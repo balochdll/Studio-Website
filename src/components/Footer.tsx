@@ -10,7 +10,7 @@ export function Footer() {
     <footer className="on-ink above bg-ink text-paper">
       <div className="wrap grid gap-12 py-16 md:grid-cols-2 xl:grid-cols-[1.4fr_1fr_1fr_1fr] md:py-24">
         <div>
-          <PalmMark size={72} trunk={false} />
+          <PalmMark size={72} />
           <p className="display display-md mt-6 max-w-[14ch]">An animation studio in Houston, working everywhere.</p>
         </div>
         <div>

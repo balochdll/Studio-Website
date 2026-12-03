@@ -142,3 +142,22 @@ test.describe("phone menu", () => {
     await expect(page.locator("header").getByRole("link", { name: "Services" })).toBeVisible();
   });
 });
+
+for (const slug of ["2d-animation", "3d-animation", "motion-graphics", "character-and-cel-animation", "product-animation"]) {
+  test(`/${slug} shows the six steps in that service's own terms, with the approvals in line`, async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto(`/${slug}`);
+    const steps = page.locator("section:has(#process-title):visible [data-step]");
+    await expect(steps).toHaveCount(6);
+    await expect(steps.locator("dl")).toHaveCount(0); // no other styles' notes on a service page
+    const tops = await steps.locator("> p:last-child").evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().top)));
+    expect(new Set(tops.slice(0, 3)).size).toBe(1);
+    expect(new Set(tops.slice(3)).size).toBe(1);
+  });
+}
+
+test("the footer palm has its trunk", async ({ page }) => {
+  await page.goto("/");
+  const palm = page.locator("footer:visible svg").first();
+  await expect(palm.locator('path[fill="currentColor"]')).toHaveCount(1);
+});
