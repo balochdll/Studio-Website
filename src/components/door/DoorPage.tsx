@@ -6,6 +6,8 @@ import { pageMeta } from "@/lib/seo";
 import { Button } from "@/components/ui/Button";
 import { RevealText } from "@/components/ui/RevealText";
 import { DoorGlyph } from "@/components/home/DoorGlyph";
+import { processForDoor, serviceProcessIntro } from "@/content/process";
+import { ProcessSection } from "@/components/home/Process";
 import { AssetStages } from "@/components/AssetStages";
 import { MachineStage } from "@/components/door/MachineStage";
 import { ScenarioStage } from "@/components/door/ScenarioStage";
@@ -29,6 +31,7 @@ export function DoorPage({ slug }: { slug: DoorSlug }) {
   const door = getDoor(slug);
   // An unpublished page answers as if it did not exist.
   if (!door) notFound();
+  const process = processForDoor(door.slug);
   const onField = door.on === "ink" ? "var(--ink)" : "var(--paper)";
 
   return (
@@ -60,22 +63,7 @@ export function DoorPage({ slug }: { slug: DoorSlug }) {
       {door.demo === "explainer" && <ExplainerStage />}
       {door.demo === "cel" && <CelStage />}
 
-      <section className="above bg-paper">
-        <div className="wrap py-24 md:py-32">
-          <h2 className="display display-lg">How it runs</h2>
-          <ol className="mt-12 grid gap-x-10 gap-y-12 md:grid-cols-2 xl:grid-cols-4">
-            {door.steps.map((s, i) => (
-              <li key={s.title}>
-                <span className="display tabular block text-[3.5rem]" style={{ color: door.color }} aria-hidden>
-                  {i + 1}
-                </span>
-                <h3 className="display display-md mt-2">{s.title}</h3>
-                <p className="mt-3 max-w-[34ch]">{s.body}</p>
-              </li>
-            ))}
-          </ol>
-        </div>
-      </section>
+      <ProcessSection title="How it runs" intro={serviceProcessIntro} steps={process.steps} look={process.look} />
 
       <section className="above bg-paper-2">
         <div className="wrap grid gap-10 py-24 md:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)] md:py-32">

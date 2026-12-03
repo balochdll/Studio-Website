@@ -1,6 +1,8 @@
 import { pageMeta } from "@/lib/seo";
 import { disciplines } from "@/content/disciplines";
 import { doors } from "@/content/doors";
+import { shownWork } from "@/content/work";
+import { ServiceBands } from "@/components/ServiceBands";
 import { RevealText } from "@/components/ui/RevealText";
 import { TransitionLink } from "@/components/transition/TransitionLink";
 
@@ -10,6 +12,9 @@ export const metadata = pageMeta({
     "What Keach Studio makes: 2D animation, 3D animation, motion graphics, hand-drawn cel and character animation, and product animation. Projects start at $5,000.",
   path: "/services",
 });
+
+/** Two films per service, the first two in the portfolio's order. */
+const films = Object.fromEntries(disciplines.map((d) => [d.slug, shownWork.filter((w) => w.discipline === d.slug).slice(0, 2)]));
 
 export default function Services() {
   return (
@@ -24,22 +29,8 @@ export default function Services() {
             to show. We do not do stop motion.
           </p>
         </div>
-        <ul className="grid">
-          {disciplines.map((d) => (
-            <li key={d.slug}>
-              <TransitionLink
-                href={`/${d.slug}`}
-                color={d.color}
-                className="wrap grid gap-3 py-10 transition-[padding] duration-300 hover:pl-[calc(var(--gutter)+1rem)] md:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] md:items-baseline md:py-14"
-                style={{ background: d.color, color: d.on === "ink" ? "var(--ink)" : "var(--paper)" }}
-              >
-                <span className="display display-lg">{d.name}</span>
-                <span className="lede">{d.summary}</span>
-              </TransitionLink>
-            </li>
-          ))}
-        </ul>
       </section>
+      <ServiceBands films={films} />
       <section className="above bg-paper">
         <div className="wrap py-24 md:py-28">
           <h2 className="display display-lg max-w-[14ch]">Or start from who you are</h2>

@@ -1,4 +1,5 @@
 import type { DisciplineSlug } from "./disciplines";
+import type { DoorSlug } from "./doors";
 import { site } from "./site";
 
 /**
@@ -128,3 +129,67 @@ export function processFor(slug: DisciplineSlug): ProcessStep[] {
 }
 
 export const serviceProcessIntro = `The same six steps as every project, each ending with something you approve. Most projects take ${site.typicalTimeline}, depending on length and style.`;
+
+type Override = { title?: string; body: string; approve?: string };
+
+/**
+ * The six steps as each kind of buyer meets them. The wording comes from what each page
+ * already said about how its projects run; the legal steps make no claim about outcomes.
+ */
+const BUYER: Record<DoorSlug, { look: ProcessLook; steps: Record<ProcessStep["key"], Override> }> = {
+  "explainer-videos": {
+    look: "2d-animation",
+    steps: {
+      brief: { body: "We learn the product and agree what the film has to do, who it is for and where it will run. You get a fixed price before any work begins." },
+      script: { body: "We write the script. You approve the words before anything is drawn." },
+      storyboard: { body: "Every shot sketched in order, then timed to the voice so you can watch a rough version of the whole film." },
+      assets: { body: "Two or three finished frames show the look. Then the characters, screens and graphics are built, ready to move. You approve the look before anything is animated." },
+      animation: { body: "2D, 3D or motion graphics, chosen for what the product needs rather than what is quickest. Built in agreed stages, with a review at each." },
+      delivery: { body: "Voice-over, music and sound, then files sized for your site, your sales deck and social." },
+    },
+  },
+  "agency-partners": {
+    look: "all",
+    steps: {
+      brief: { body: "You send boards, references and the schedule. We sign an NDA before you send anything, tell you what is achievable in the time, and give you a fixed price." },
+      script: { title: "Boards and script", body: "We work from your boards and script. Where there are gaps we fill them, and you approve the result. We do not contact your client unless you ask us to.", approve: "The boards and script" },
+      storyboard: { title: "Timed boards", body: "Your boards timed to the voice or the music, so you and your client can watch a rough version of the whole film.", approve: "The timed boards" },
+      assets: { title: "Look development", body: "Styleframes and a motion test, so you can show your client the direction before full production." },
+      animation: { body: "Animation in agreed stages, with review points that match your own client reviews." },
+      delivery: { body: "Final files in the formats and cut-downs the campaign needs, and the source files. We do not show the work in our portfolio without your permission." },
+    },
+  },
+  "industrial-3d-animation": {
+    look: "3d-animation",
+    steps: {
+      brief: { body: "You send CAD, drawings or photographs and tell us what the animation has to prove. You get a fixed price before any work begins." },
+      script: { body: "The words and the order things are shown in. Nothing is modelled yet." },
+      storyboard: { body: "A shot-by-shot plan your engineers can check before any modelling starts, then a rough version in simple block shapes to set the camera moves." },
+      assets: { body: "We build the model from your files, set its materials and textures, and rig the parts that move. One lit still shows the finished look, and you approve it before animation starts." },
+      animation: { body: "We animate the mechanism and the process, then light, render and composite. Your team checks the technical detail at each review." },
+      delivery: { body: "Voice-over, music and sound, then video, stills and cut-downs." },
+    },
+  },
+  "legal-animation": {
+    look: "3d-animation",
+    steps: {
+      brief: { body: "You send the reports, measurements, photographs and testimony the visual must follow, and tell us what it is for: trial, mediation or a demand package. You get a fixed price before any work begins." },
+      script: { title: "Shot list", body: "A written list of what each shot has to show and which part of the record it comes from. Nothing is drawn yet.", approve: "The shot list" },
+      storyboard: { body: "Each shot is planned on paper first, so your expert can check it before animation begins." },
+      assets: { body: "The vehicles, people and setting are built to the measurements in the record. You approve the look before anything is animated." },
+      animation: { body: "We build the animation and a source list that says where each position, speed and time came from, with a review at each stage." },
+      delivery: { title: "Delivery and revisions", body: "Files sized for wherever the animation will be shown. When an opinion changes, the animation changes with it, and the source list is updated.", approve: "The final animation" },
+    },
+  },
+};
+
+export function processForDoor(slug: DoorSlug): { look: ProcessLook; steps: ProcessStep[] } {
+  const own = BUYER[slug];
+  return {
+    look: own.look,
+    steps: processSteps.map((step) => {
+      const o = own.steps[step.key];
+      return { ...step, differs: [], title: o.title ?? step.title, body: o.body, approve: o.approve ?? step.approve };
+    }),
+  };
+}

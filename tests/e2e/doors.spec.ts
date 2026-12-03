@@ -30,3 +30,19 @@ test("an unknown page returns 404", async ({ page }) => {
   expect(res?.status()).toBe(404);
   await expect(page.locator("h1:visible")).toContainText("missing");
 });
+
+for (const slug of ["explainer-videos", "agency-partners", "industrial-3d-animation", "legal-animation"]) {
+  test(`/${slug} shows the six steps in that buyer's terms`, async ({ page }) => {
+    await page.goto(`/${slug}`);
+    const steps = page.locator("section:has(#process-title):visible [data-step]");
+    await expect(steps).toHaveCount(6);
+    for (let i = 0; i < 6; i++) await expect(steps.nth(i).getByText(/^You approve: /)).toBeVisible();
+  });
+}
+
+test("the legal steps promise nothing about the outcome", async ({ page }) => {
+  await page.goto("/legal-animation");
+  const text = (await page.locator("section:has(#process-title):visible").innerText()).toLowerCase();
+  for (const banned of ["admissible", "win", "verdict", "guarantee", "simulation"]) expect(text).not.toContain(banned);
+  expect(text).toContain("source list");
+});

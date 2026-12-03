@@ -15,13 +15,13 @@ const byslug = new Map(disciplines.map((d) => [d.slug, d]));
  * nothing hovers, it plays while the tile is mostly on screen. With motion reduced
  * it never plays by itself: the still stays, and the film opens on request.
  */
-function useLoop(video: React.RefObject<HTMLVideoElement | null>) {
+function useLoop(video: React.RefObject<HTMLVideoElement | null>, always: boolean) {
   useEffect(() => {
     const el = video.current;
     if (!el || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const play = () => void el.play().catch(() => {});
     const stop = () => el.pause();
-    if (matchMedia("(hover: hover)").matches) {
+    if (!always && matchMedia("(hover: hover)").matches) {
       const host = el.parentElement!;
       host.addEventListener("pointerenter", play);
       host.addEventListener("pointerleave", stop);
@@ -34,15 +34,15 @@ function useLoop(video: React.RefObject<HTMLVideoElement | null>) {
         host.removeEventListener("focusout", stop);
       };
     }
-    const seen = new IntersectionObserver(([entry]) => (entry.isIntersecting ? play() : stop()), { threshold: 0.7 });
+    const seen = new IntersectionObserver(([entry]) => (entry.isIntersecting ? play() : stop()), { threshold: always ? 0.4 : 0.7 });
     seen.observe(el);
     return () => seen.disconnect();
-  }, [video]);
+  }, [video, always]);
 }
 
-function Tile({ item, onOpen }: { item: WorkItem; onOpen: () => void }) {
+function Tile({ item, onOpen, autoplay, pair }: { item: WorkItem; onOpen: () => void; autoplay: boolean; pair: boolean }) {
   const video = useRef<HTMLVideoElement>(null);
-  useLoop(video);
+  useLoop(video, autoplay);
   const d = byslug.get(item.discipline)!;
   return (
     <button
@@ -75,7 +75,7 @@ function Tile({ item, onOpen }: { item: WorkItem; onOpen: () => void }) {
             <span className="size-2.5 rounded-full" style={{ background: "var(--tile)" }} />
             {d.name}
           </span>
-          <span className="display display-md mt-1 block">{item.title}</span>
+          <span className={`display mt-1 block ${pair ? "text-[1.375rem] leading-none" : "display-md"}`}>{item.title}</span>
         </span>
         <span className="small tabular shrink-0 rounded-full bg-paper/15 px-2.5 py-1 font-semibold backdrop-blur">
           {formatDuration(item.duration)}
@@ -90,7 +90,9 @@ function Tile({ item, onOpen }: { item: WorkItem; onOpen: () => void }) {
 }
 
 /** The grid of films, an optional filter by discipline, and the player they open in. */
-export function WorkGallery({ items, filter = false }: { items: WorkItem[]; filter?: boolean }) {
+type GalleryProps = { items: WorkItem[]; filter?: boolean; /** Two tiles side by side, no third column. */ pair?: boolean; /** Play whenever on screen, not only on hover. */ autoplay?: boolean };
+
+export function WorkGallery({ items, filter = false, pair = false, autoplay = false }: GalleryProps) {
   const [only, setOnly] = useState<string>("all");
   const [open, setOpen] = useState<WorkItem | null>(null);
   const dialog = useRef<HTMLDialogElement>(null);
@@ -125,11 +127,11 @@ export function WorkGallery({ items, filter = false }: { items: WorkItem[]; filt
           {used.map((d) => chip(d.slug, d.name, items.filter((w) => w.discipline === d.slug).length))}
         </ul>
       )}
-      <ul className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+      <ul className={`grid gap-5 ${pair ? "sm:grid-cols-2" : "md:grid-cols-2 xl:grid-cols-3"}`}>
         {shown.map((item, i) => (
           <li key={item.slug} className="contents">
             <span className="block">
-              <Tile item={item} onOpen={() => setOpen(item)} />
+              <Tile item={item} onOpen={() => setOpen(item)} autoplay={autoplay} pair={pair} />
             </span>
             {filter && i === Math.min(3, shown.length - 1) && (
               <span className="block">

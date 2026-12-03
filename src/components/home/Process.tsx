@@ -6,7 +6,7 @@ import { gsap, prefersReducedMotion, registerMotion, ScrollTrigger, useGSAP } fr
 import { ProcessVisual } from "./ProcessVisual";
 
 /** Builds one drawing's loop from its data-a / data-at marks. */
-function buildLoop(svg: SVGSVGElement) {
+export function buildLoop(svg: SVGSVGElement) {
   const tl = gsap.timeline({ repeat: -1, repeatDelay: 1.6, paused: true });
   for (const el of svg.querySelectorAll<SVGElement>("[data-a]")) {
     const at = Number(el.dataset.at ?? 0);

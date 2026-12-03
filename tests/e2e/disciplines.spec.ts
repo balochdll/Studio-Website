@@ -161,3 +161,17 @@ test("the footer palm has its trunk", async ({ page }) => {
   const palm = page.locator("footer:visible svg").first();
   await expect(palm.locator('path[fill="currentColor"]')).toHaveCount(1);
 });
+
+test("the services page shows two films and a drawing for every service", async ({ page }) => {
+  await page.goto("/services");
+  for (const d of disciplines) {
+    const band = page.locator(`[data-band="${d.slug}"]:visible`);
+    await expect(band.locator("[data-work]")).toHaveCount(2);
+    await expect(band.locator("svg[data-pv]")).toBeVisible();
+  }
+  const band = page.locator('[data-band="2d-animation"]:visible');
+  await band.scrollIntoViewIfNeeded();
+  await expect.poll(() => band.locator("video").first().evaluate((v: HTMLVideoElement) => !v.paused)).toBe(true);
+  await band.locator("[data-work]").first().click();
+  await expect(page.locator("dialog[open] video")).toHaveAttribute("src", /film\.mp4$/);
+});
