@@ -27,7 +27,16 @@ export default function StartAProject() {
               get a fixed price before any work begins.
             </p>
             <p className="mt-6">
-              Prefer to talk? Call{" "}
+              Prefer to talk?{" "}
+              {site.bookingUrl && (
+                <>
+                  <a className="link font-semibold" href={site.bookingUrl} target="_blank" rel="noopener">
+                    Book a 30-minute call
+                  </a>
+                  , call{" "}
+                </>
+              )}
+              {!site.bookingUrl && "Call "}
               <a className="link" href={site.phoneHref}>
                 {site.phone}
               </a>{" "}

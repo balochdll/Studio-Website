@@ -14,7 +14,8 @@ export function Button({ href, variant = "primary", children, className = "" }: 
   const cls = `btn btn-${variant} ${className}`;
   if (external) {
     return (
-      <a href={href} className={cls}>
+      // Another website (the booking calendar) opens in a new tab so the visitor keeps their place here.
+      <a href={href} className={cls} {...(/^https?:/.test(href) ? { target: "_blank", rel: "noopener" } : {})}>
         {children}
       </a>
     );

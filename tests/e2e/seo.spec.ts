@@ -238,3 +238,12 @@ test("pages publish their breadcrumb trail, and the Work page its films", async 
     /icon/,
   );
 });
+
+test("Book a call opens the studio's booking calendar in a new tab", async ({ page }) => {
+  await page.goto("/2d-animation");
+  const link = page.locator("main:visible").getByRole("link", { name: "Book a call" }).first();
+  await expect(link).toHaveAttribute("href", site.bookingUrl);
+  await expect(link).toHaveAttribute("target", "_blank");
+  await page.goto("/start-a-project");
+  await expect(page.locator("main:visible").getByRole("link", { name: "Book a 30-minute call" })).toHaveAttribute("href", site.bookingUrl);
+});

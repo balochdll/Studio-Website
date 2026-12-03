@@ -162,7 +162,12 @@ export function BriefForm() {
           Brief sent
         </h2>
         <p className="lede">Thank you, {values.name}. Your brief has gone to the studio and a reply will come to {values.email}.</p>
-        <div>
+        <div className="flex flex-wrap gap-3">
+          {site.bookingUrl && (
+            <a className="btn btn-primary" href={site.bookingUrl} target="_blank" rel="noopener">
+              Book a call now
+            </a>
+          )}
           <button
             type="button"
             className="btn btn-secondary"

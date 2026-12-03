@@ -40,6 +40,13 @@ export function Footer() {
         <div>
           <h2 className="small font-semibold opacity-70">Contact</h2>
           <ul className="mt-4 space-y-2">
+            {site.bookingUrl && (
+              <li>
+                <a className="link" href={site.bookingUrl} target="_blank" rel="noopener">
+                  Book a call
+                </a>
+              </li>
+            )}
             <li>
               <a className="link" href={site.phoneHref}>
                 {site.phone}

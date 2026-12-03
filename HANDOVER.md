@@ -29,7 +29,7 @@ Updated 4 December 2026. The site is built and tested (163 browser tests, 56 uni
 ### Must be done before launch
 
 - [ ] **Hosting.** Decided direction: Vercel, on the Pro plan (the free plan does not allow business sites). One Pro seat can also hold the studio's other custom-built sites. Move this project from the free preview account to the Pro one. Any other host must run Next.js 16 on Node 22 or later; ordinary shared hosting cannot.
-- [ ] **Brief form email.** Create a Resend account, verify keachstudio.com as the sending domain, and set these on the host:
+- [ ] **Brief form email (not working yet: checked 3 December 2026, the live form answers "not configured", so no enquiry is delivered and visitors see the email fallback).** Create a Resend account, verify keachstudio.com as the sending domain, and set these on the host:
   - `RESEND_API_KEY`
   - `BRIEF_FROM`, for example `Keach Studio website <briefs@keachstudio.com>`
   - Optional: `BRIEF_RECIPIENTS`, a comma-separated list. Without it, briefs go to the addresses in `src/content/site.ts`.
@@ -58,7 +58,7 @@ Updated 4 December 2026. The site is built and tested (163 browser tests, 56 uni
 
 - [ ] **Official logo as a vector file.** `src/components/Logo.tsx` holds a mark redrawn by eye.
 - [ ] **Team photographs and short biographies**, and who wrote each journal article (`team` in `src/content/site.ts`).
-- [ ] **Calendar booking link** (`bookingUrl` in `src/content/site.ts`). Until then "Book a call" dials the phone.
+- [x] **Calendar booking link** (`bookingUrl` in `src/content/site.ts`). Set on 3 December 2026 to the Calendly 30-minute link; every "Book a call" button, the footer, the brief page and the "Brief sent" screen open it in a new tab. Open the link once to confirm it is the right calendar. If emptied, "Book a call" dials the phone.
 - [ ] **Client names and testimonials**, only with permission. None are shown.
 - [ ] **The date each film was first released**, if known. Until then each carries the date it went up on this site (`WORK_PUBLISHED` in `src/content/work.ts`).
 - [ ] **Industrial or legal films that may be shown.** The legal page shows none.
