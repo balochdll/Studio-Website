@@ -1,6 +1,6 @@
 # Keach Studio website: handover
 
-Written 1 December 2026 for the studio and its developer. The site is built and tested but not live. This says what exists, what is needed to launch it, and what the studio still has to supply.
+Written 1 December 2026 for the studio and its developer. The site is built and tested but not live. This says what exists and, in the to-do list below, what is needed to launch it.
 
 ## What is built
 
@@ -22,30 +22,47 @@ Four studio demonstrations, each labelled "Studio demonstration" and made in cod
 | Three-line explainer (2D, scroll-driven) | Explainer page |
 | Bouncing-ball loop (drawn frames) | Agency and cel pages |
 
-## To launch (developer)
+## To-do list before the site goes live
 
-1. **Host it.** Any host that runs Next.js 16 on Node 22 or later (`engines` in `package.json`). Vercel is the simplest.
-2. **Turn on email for the brief form.** Create a Resend account, verify a sending domain, then set two environment variables:
-   - `RESEND_API_KEY`
-   - `BRIEF_FROM`, for example `Keach Studio website <briefs@keachstudio.com>`
-   - Optional: `BRIEF_RECIPIENTS`, a comma-separated list. Without it, briefs go to `info@keachstudio.com` and `khalid@keachstudio.com` (`src/content/site.ts`).
-   Until these are set the form shows "The brief did not send" and gives the visitor a ready-written email and a copy of their brief instead. **Send a real test brief after setting them: delivery has never been tested end to end.**
-3. **Replace the logo.** `src/components/Logo.tsx` holds a mark redrawn by eye and a wordmark set in the site's text face. Swap in the official vector file.
-4. **Flip the launch switch.** Set `launched: true` in `src/content/site.ts`. This removes "noindex" from every page and response, and adds the sitemap to `robots.txt`. Do it on the day the domain points at the new site, not before.
-5. **Point the domain** at the host. Old WordPress addresses are redirected by `src/content/redirects.ts`.
-6. **After launch:** submit `https://keachstudio.com/sitemap.xml` in Google Search Console, and check its "Pages" report for old addresses that were missed. The old site's sitemap was incomplete, so the redirect list was built from its navigation too.
+Updated 4 December 2026. The site is built and tested (163 browser tests, 56 unit tests) and runs as a private preview at https://studio-website.vercel.app/. Everything below needs the studio, its accounts or its decision. Tick items off here as they are done.
 
-## Still needed from the studio
+### Must be done before launch
 
-| Item | Where it goes | Until then |
-|---|---|---|
-| Real projects: films, client names, permission to show | A Work page (not built), discipline pages, Houston page | Demonstrations and process carry the site |
-| Team photographs | `team` in `src/content/site.ts`, Studio section | Names and roles only |
-| Calendar booking link | `bookingUrl` in `src/content/site.ts` | "Book a call" dials the phone number |
-| Social profile links | Footer | No social links are shown |
-| A dedicated studio phone number | `phone` in `src/content/site.ts` | The current 866 number is used |
-| Approval of all copy | `src/content/*.ts` | Everything is a first draft |
-| A Texas litigator's read of the legal page and the legal article | `/legal-animation`, `/journal/how-legal-animation-is-prepared` | Published, by the client's decision, without that review |
+- [ ] **Hosting.** Decided direction: Vercel, on the Pro plan (the free plan does not allow business sites). One Pro seat can also hold the studio's other custom-built sites. Move this project from the free preview account to the Pro one. Any other host must run Next.js 16 on Node 22 or later; ordinary shared hosting cannot.
+- [ ] **Brief form email.** Create a Resend account, verify keachstudio.com as the sending domain, and set these on the host:
+  - `RESEND_API_KEY`
+  - `BRIEF_FROM`, for example `Keach Studio website <briefs@keachstudio.com>`
+  - Optional: `BRIEF_RECIPIENTS`, a comma-separated list. Without it, briefs go to the addresses in `src/content/site.ts`.
+
+  Until these are set the form shows "The brief did not send" and gives the visitor a ready-written email instead. **Send a real test brief afterwards: delivery has never been tested end to end.**
+- [ ] **Privacy policy and terms.** Neither page exists, and the brief form collects personal details. Supply the text; the pages and footer links are then added.
+- [ ] **A lawyer's read of the legal page and the legal article** (`/legal-animation`, `/journal/how-legal-animation-is-prepared`). They make no admissibility or outcome claims, but nobody qualified has read them.
+- [ ] **Final phone number.** The 866 number is interim (`phone` in `src/content/site.ts`). Every listing made later must match it exactly, so settle it first.
+- [ ] **Confirm the wording written on the studio's behalf:**
+  - Supplied CAD is "converted and cleaned up, not rebuilt".
+  - The agency page calls the studio a "white-label animation studio".
+  - The film titles in `src/content/work.ts` are descriptive guesses, as is the service each film is filed under.
+  - The process steps on each page, including "Shot list" on the legal page and "Timed boards" on the agency page.
+- [ ] **Check the preview on real phones** (one iPhone, one Android). It has only been tested in emulated browsers.
+- [ ] **Point keachstudio.com at the host**, replacing the WordPress site. Old addresses are redirected by `src/content/redirects.ts`.
+- [ ] **Flip the launch switch** the same day: set `launched: true` in `src/content/site.ts`. This removes "noindex" from every page and adds the sitemap to `robots.txt`. Then check `https://keachstudio.com/robots.txt` lists the sitemap.
+
+### Launch week
+
+- [ ] **Google Search Console and Bing Webmaster Tools:** verify the domain, submit `https://keachstudio.com/sitemap.xml`, and check the "Pages" report for old addresses that were missed.
+- [ ] **Google Business Profile.** First decide whether clients can visit 5906 Jessamine St; if not, make it a service-area listing with the address hidden. Then Bing Places (import from Google) and Apple Business Connect.
+- [ ] **Social profiles:** a LinkedIn company page and a YouTube or Vimeo channel carrying the films. Their addresses then go in the footer and as `sameAs` on `organizationSchema` in `src/lib/seo.ts`, with `geo` coordinates from the verified Google pin.
+- [ ] **Directory listings**, which hold most of page one for broad terms such as "explainer video company": Clutch first, then DesignRush, The Manifest, Sortlist, GoodFirms.
+
+### Makes the site stronger, not blocking
+
+- [ ] **Official logo as a vector file.** `src/components/Logo.tsx` holds a mark redrawn by eye.
+- [ ] **Team photographs and short biographies**, and who wrote each journal article (`team` in `src/content/site.ts`).
+- [ ] **Calendar booking link** (`bookingUrl` in `src/content/site.ts`). Until then "Book a call" dials the phone.
+- [ ] **Client names and testimonials**, only with permission. None are shown.
+- [ ] **The date each film was first released**, if known. Until then each carries the date it went up on this site (`WORK_PUBLISHED` in `src/content/work.ts`).
+- [ ] **Industrial or legal films that may be shown.** The legal page shows none.
+- [ ] **Real publish dates for the four journal articles.** All say 1 December 2026.
 
 ## Copy: what is confirmed and what is not
 
@@ -119,19 +136,4 @@ Built into the site:
 
 Nothing is indexed until `launched` is set to `true` in `src/content/site.ts`.
 
-To do at launch, in this order:
-
-1. Settle the final phone number (the 866 number is interim) and business hours. Every listing must match the site exactly.
-2. Decide whether clients can visit 5906 Jessamine St. If not, the Google Business Profile must be a service-area listing with the address hidden.
-3. Set `launched: true`, deploy on keachstudio.com, and check `https://keachstudio.com/robots.txt` lists the sitemap.
-4. Google Search Console and Bing Webmaster Tools: verify the domain and submit `/sitemap.xml`.
-5. Google Business Profile, then Bing Places (import from Google), then Apple Business Connect.
-6. Profiles: LinkedIn company page, YouTube or Vimeo channel carrying the films. Then add their addresses as `sameAs` on `organizationSchema` in `src/lib/seo.ts`, with `geo` coordinates from the verified Google pin.
-7. Directory listings, which hold most of page one for broad terms such as "explainer video company": Clutch first, then DesignRush, The Manifest, Sortlist, GoodFirms.
-
-Still needed from the studio (nothing was invented to fill these):
-
-- A privacy policy and terms. The brief form collects personal details, and neither page exists yet.
-- Team photographs and short biographies, and who wrote each journal article.
-- The date each film was first released, if known. Until then each film carries the date it went up on this site (`WORK_PUBLISHED` in `src/content/work.ts`).
-- Industrial or legal films that may be shown, and client names or testimonials where permission exists.
+What is left to do at launch, and what the studio still has to supply, is in the to-do list at the top of this document. Nothing was invented to fill the gaps.
