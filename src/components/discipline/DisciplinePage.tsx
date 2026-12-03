@@ -6,6 +6,7 @@ import { doors } from "@/content/doors";
 import { bookCallHref, site } from "@/content/site";
 import { jsonLd, pageMeta, serviceSchema } from "@/lib/seo";
 import { Button } from "@/components/ui/Button";
+import { Drawing } from "@/components/Drawing";
 import { InBrief } from "@/components/InBrief";
 import { RiseGroups } from "@/components/ui/RiseGroups";
 import { RevealText } from "@/components/ui/RevealText";
@@ -65,7 +66,7 @@ export function DisciplinePage({ slug }: { slug: DisciplineSlug }) {
       </DisciplineHero>
 
       <RiseGroups>
-        <InBrief text={d.brief} links={d.links} />
+        <InBrief text={d.brief} links={d.links} art={d.slug} />
         {films.length > 0 && (
           <section className="above bg-paper-2" data-rise-group>
             <div className="wrap py-24 md:py-32">
@@ -106,6 +107,7 @@ export function DisciplinePage({ slug }: { slug: DisciplineSlug }) {
                   data-rise
                   className="border-t-[3px] border-current pt-4 transition-transform duration-300 hover:-translate-y-1.5"
                 >
+                  <Drawing name={g.art} className="mb-5" />
                   <span
                     className="display tabular block text-[2.5rem] leading-none opacity-60"
                     aria-hidden

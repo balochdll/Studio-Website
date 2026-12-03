@@ -523,6 +523,11 @@ button.btn:disabled {
     rotate: 5deg;
   }
 }
+@keyframes pv-spin {
+  to {
+    rotate: 360deg;
+  }
+}
 @keyframes pv-bar {
   from {
     scale: 1 0.45;
@@ -536,6 +541,13 @@ button.btn:disabled {
     transform-box: fill-box;
     transform-origin: 50% 100%;
     animation: pv-sway 1.8s ease-in-out infinite alternate;
+  }
+  [data-animated] .pv-spin {
+    animation: pv-spin 9s linear infinite;
+  }
+  [data-animated] .pv-spin.pv-reverse {
+    animation-duration: 5.4s;
+    animation-direction: reverse;
   }
   [data-animated] .pv-bar {
     transform-box: fill-box;

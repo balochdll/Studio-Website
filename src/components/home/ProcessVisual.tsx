@@ -22,7 +22,7 @@ type PalmProps = { x: number; y: number; s?: number; mode: Mode; at?: number; st
 
 const is3d = (look: ProcessLook) => look === "3d-animation" || look === "product-animation";
 
-function Palm({ x, y, s = 1, mode, at, step = 0.12 }: PalmProps) {
+export function Palm({ x, y, s = 1, mode, at, step = 0.12 }: PalmProps) {
   const anim = (i: number, a: string) => (at === undefined ? {} : { "data-a": a, "data-at": (at + i * step).toFixed(2) });
   return (
     <g transform={`translate(${x} ${y}) scale(${s})`}>

@@ -5,7 +5,8 @@ import { site } from "./site";
  * Drafts for the client to approve. They state general facts about how animation
  * is made, plus only what the studio has confirmed about itself.
  */
-export type Block = { heading?: string; paragraphs?: string[]; list?: string[] };
+/** `art` names a drawing in components/Drawing.tsx, shown beside the block. */
+export type Block = { heading?: string; art?: string; paragraphs?: string[]; list?: string[] };
 
 export type Article = {
   slug: string;
@@ -14,6 +15,8 @@ export type Article = {
   /** ISO date the article was first published. */
   published: string;
   intro: string;
+  /** A wide drawing under the introduction; names a drawing in components/Drawing.tsx. */
+  art?: string;
   blocks: Block[];
   /** Pages worth reading next. */
   related: { href: string; label: string }[];
@@ -133,21 +136,25 @@ export const articles: Article[] = [
       "How to choose between 2D and 3D animation: what each is good at, how long each takes to make, and when a film should mix the two.",
     published: "2026-12-01",
     intro: "The choice between 2D and 3D is about your subject, not about which looks more impressive. Here is how we decide.",
+    art: "compare-2d-3d",
     blocks: [
       {
         heading: "Choose 2D when the subject is an idea",
+        art: "idea",
         paragraphs: [
           "Software, services, money, data and processes have no physical shape. 2D lets us invent one: a diagram that moves, a character who stands in for your customer. It is clear, it is quicker to make, and it is easy to keep on brand.",
         ],
       },
       {
         heading: "Choose 3D when the subject is a thing",
+        art: "object",
         paragraphs: [
           "If people need to understand an object, how it is built, how its parts move, what happens inside it, then 3D shows it honestly from any angle. This is why manufacturers and engineers often need 3D.",
         ],
       },
       {
         heading: "Three questions that settle it",
+        art: "questions",
         list: [
           "Does the audience need to see the real shape of something? If yes, 3D.",
           "Do you already have CAD models? If yes, 3D starts cheaper than you might think.",
@@ -156,12 +163,14 @@ export const articles: Article[] = [
       },
       {
         heading: "Mixing them",
+        art: "mix",
         paragraphs: [
           "Many films use both: a 3D product with 2D labels and diagrams over it, or a 2D story that cuts to a 3D shot of the product. The storyboard stage is where that is worked out.",
         ],
       },
       {
         heading: "What about hand-drawn?",
+        art: "character-and-cel-animation",
         paragraphs: [
           "Hand-drawn cel animation is the choice when a character has to act and the drawing itself is part of the appeal. It takes the longest, so it is usually used for short spots or for a sequence inside a longer film.",
         ],

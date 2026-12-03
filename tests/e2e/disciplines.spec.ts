@@ -288,7 +288,7 @@ test("a service page leads with its films, playing, and brings its sections up i
     .locator("main:visible h2:visible")
     .allTextContents();
   expect(headings.slice(0, 2)).toEqual(["In brief", expect.stringContaining("we have made")]);
-  await expect(page.locator("main:visible #in-brief-title + div p")).toContainText("Keach Studio");
+  await expect(page.locator("main:visible section:has(#in-brief-title) p.lede")).toContainText("Keach Studio");
   const films = page.locator("main:visible section[data-rise-group]:has([data-work])").first();
   await films.scrollIntoViewIfNeeded();
   await expect
@@ -305,4 +305,21 @@ test("a service page leads with its films, playing, and brings its sections up i
     .poll(() => card.evaluate((el) => getComputedStyle(el).opacity))
     .toBe("1");
   await expect(card).toContainText("01");
+});
+
+for (const d of disciplines) {
+  test(`/${d.slug} has a drawing beside its summary and one on each "good for" card`, async ({ page }) => {
+    await page.goto(`/${d.slug}`);
+    await expect(page.locator("main:visible section:has(#in-brief-title) svg[data-loop]")).toHaveCount(1);
+    const cards = page.locator("main:visible li[data-rise]:has(h3)");
+    await expect(cards.locator("svg[data-loop]")).toHaveCount(d.goodFor.length);
+    // Every drawing named in the content exists.
+    for (const g of d.goodFor) await expect(page.locator(`main:visible svg[data-loop="${g.art}"]`)).toHaveCount(1);
+  });
+}
+
+test("the 2D or 3D article is illustrated: a comparison drawing and one per section", async ({ page }) => {
+  await page.goto("/journal/2d-or-3d-animation");
+  await expect(page.locator('main:visible svg[data-loop="compare-2d-3d"]')).toBeVisible();
+  await expect(page.locator("main:visible article section svg[data-loop]")).toHaveCount(5);
 });

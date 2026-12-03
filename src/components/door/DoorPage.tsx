@@ -78,7 +78,7 @@ export function DoorPage({ slug }: { slug: DoorSlug }) {
       </section>
 
       <RiseGroups>
-        <InBrief text={door.brief} links={door.links} />
+        <InBrief text={door.brief} links={door.links} art={door.slug} />
         {films.length > 0 && (
           <section className="above bg-paper-2" data-rise-group>
             <div className="wrap py-24 md:py-28">

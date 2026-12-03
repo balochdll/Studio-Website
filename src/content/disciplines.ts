@@ -24,7 +24,8 @@ export type Discipline = {
   brief: string;
   /** Related pages, linked under that statement. */
   links: { href: string; label: string }[];
-  goodFor: { title: string; body: string }[];
+  /** `art` names a drawing in components/Drawing.tsx. */
+  goodFor: { title: string; art: string; body: string }[];
   questions: { q: string; a: string }[];
   /** Buyer pages this discipline most often serves. */
   doors: DoorSlug[];
@@ -55,10 +56,10 @@ export const disciplines: Discipline[] = [
     summary:
       "Software, services, processes and stories are usually clearest in 2D: designed shapes and characters that move exactly as the script needs, with nothing on screen that is not doing a job.",
     goodFor: [
-      { title: "Explainer videos", body: "A product or process made clear in a minute or two." },
-      { title: "Product and feature films", body: "What the product does, shown without a screen recording." },
-      { title: "Campaign and social spots", body: "Short films built to be cut down for each channel." },
-      { title: "Training and onboarding", body: "Steps and rules people can follow and remember." },
+      { title: "Explainer videos", art: "explainer", body: "A product or process made clear in a minute or two." },
+      { title: "Product and feature films", art: "feature", body: "What the product does, shown without a screen recording." },
+      { title: "Campaign and social spots", art: "campaign", body: "Short films built to be cut down for each channel." },
+      { title: "Training and onboarding", art: "training", body: "Steps and rules people can follow and remember." },
     ],
     questions: [
       { q: "Is 2D cheaper than 3D?", a: "Usually, because nothing has to be modelled or rendered. It depends on how detailed the design and character work is." },
@@ -85,10 +86,10 @@ export const disciplines: Discipline[] = [
     summary:
       "When the subject is a physical object, or a place, 3D shows it from any angle, at any scale, inside and out. We model it, light it and animate it so the audience sees how it really works.",
     goodFor: [
-      { title: "Products and equipment", body: "From a handheld device to a machine the size of a building." },
-      { title: "Mechanisms and processes", body: "What happens inside, where a camera cannot go." },
-      { title: "Environments", body: "Sites, plants and buildings shown before they exist or without a visit." },
-      { title: "Characters", body: "Rigged and animated for films that need them." },
+      { title: "Products and equipment", art: "object", body: "From a handheld device to a machine the size of a building." },
+      { title: "Mechanisms and processes", art: "mechanism", body: "What happens inside, where a camera cannot go." },
+      { title: "Environments", art: "environment", body: "Sites, plants and buildings shown before they exist or without a visit." },
+      { title: "Characters", art: "rig", body: "Rigged and animated for films that need them." },
     ],
     questions: [
       { q: "Do you need our CAD files?", a: "They help: CAD gives us exact shapes and sizes. Without it we model from drawings, photographs and measurements, which takes longer." },
@@ -115,10 +116,10 @@ export const disciplines: Discipline[] = [
     summary:
       "Type, shape and numbers in motion. Motion graphics carry the parts of a film that are information rather than story: the title, the interface, the chart, the logo at the end.",
     goodFor: [
-      { title: "Titles and idents", body: "Openers, end cards and logo animations." },
-      { title: "Interface animation", body: "An app or dashboard shown working, cleaner than a screen recording." },
-      { title: "Charts and data", body: "Figures that build in the order you want them read." },
-      { title: "Social cut-downs", body: "Short versions of a longer film, sized for each platform." },
+      { title: "Titles and idents", art: "titles", body: "Openers, end cards and logo animations." },
+      { title: "Interface animation", art: "interface", body: "An app or dashboard shown working, cleaner than a screen recording." },
+      { title: "Charts and data", art: "charts", body: "Figures that build in the order you want them read." },
+      { title: "Social cut-downs", art: "cutdowns", body: "Short versions of a longer film, sized for each platform." },
     ],
     questions: [
       { q: "Can you work with our brand guidelines?", a: "Yes. Send the guidelines and any existing films and we will match type, colour and motion to them." },
@@ -145,10 +146,10 @@ export const disciplines: Discipline[] = [
     summary:
       "Some films need a character who can act: who hesitates, reacts and makes the audience feel something. That is drawn by hand, one frame after another, and it is the slowest and most expressive way to animate.",
     goodFor: [
-      { title: "Characters and mascots", body: "Designed, then animated so they have a way of moving that is their own." },
-      { title: "Hand-drawn spots", body: "Commercials and music videos where the drawing is the appeal." },
-      { title: "Sequences in longer films", body: "A drawn passage inside a 2D or live-action film." },
-      { title: "Storyboards and animatics", body: "The film worked out in drawings before production starts." },
+      { title: "Characters and mascots", art: "mascot", body: "Designed, then animated so they have a way of moving that is their own." },
+      { title: "Hand-drawn spots", art: "handdrawn", body: "Commercials and music videos where the drawing is the appeal." },
+      { title: "Sequences in longer films", art: "sequence", body: "A drawn passage inside a 2D or live-action film." },
+      { title: "Storyboards and animatics", art: "boards", body: "The film worked out in drawings before production starts." },
     ],
     questions: [
       { q: "Why does cel animation take longer?", a: "Every frame is a new drawing, typically twelve for each second of film. Computer animation moves one drawing or model; cel animation redraws it." },
@@ -175,10 +176,10 @@ export const disciplines: Discipline[] = [
     summary:
       "A photograph shows what a product looks like. Product animation shows what is inside it and how it works: the parts separate, the casing cuts open, and the feature you are selling is on screen.",
     goodFor: [
-      { title: "Exploded views", body: "Every part shown in the order it goes together." },
-      { title: "Cutaways", body: "The inside working, with the outside still in place." },
-      { title: "Assembly and installation", body: "Steps a customer or technician can follow." },
-      { title: "Launch films", body: "The product presented at its best before the first unit ships." },
+      { title: "Exploded views", art: "exploded", body: "Every part shown in the order it goes together." },
+      { title: "Cutaways", art: "cutaway", body: "The inside working, with the outside still in place." },
+      { title: "Assembly and installation", art: "assembly", body: "Steps a customer or technician can follow." },
+      { title: "Launch films", art: "launch", body: "The product presented at its best before the first unit ships." },
     ],
     questions: [
       { q: "Can you animate a product that is not built yet?", a: "Yes. We work from CAD, drawings or a prototype, so the film can be ready before the product is." },
