@@ -14,7 +14,7 @@ export const site = {
   /** Where project briefs are delivered. Overridden by the BRIEF_RECIPIENTS environment variable. */
   briefRecipients: ["info@keachstudio.com", "khalid@keachstudio.com"],
   /** Calendar booking link, supplied by the studio on 4 December 2026. If emptied, "Book a call" dials the phone. */
-  bookingUrl: "https://calendly.com/khalid-keachagency/30min",
+  bookingUrl: "https://calendly.com/khalid-keach/30min",
   address: ["5906 Jessamine St", "Houston, Texas 77081"],
   city: "Houston",
   region: "TX",
