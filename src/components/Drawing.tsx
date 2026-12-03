@@ -438,6 +438,21 @@ const ART: Record<string, Entry> = {
       </>
     ),
   },
+  /* ---------- Beside any "Questions" heading (see QuestionsArt) ---------- */
+  questions: {
+    art: (
+      <>
+        {pop(104, 84, 0.2, <><path d="M-70 -52H70V32H-22L-46 58V32H-70Z" fill={C.orange} /><text textAnchor="middle" y={12} fontSize={64} fontWeight={800} fill="var(--ink)">?</text></>)}
+        {pop(214, 152, 1.6, <path d="M-78 -50H78V34H46L22 60V34H-78Z" {...S} fill="var(--ink)" strokeWidth={2.5} />)}
+        {bar(152, 122, 96, 2)}
+        {bar(152, 142, 124, 2.25)}
+        {bar(152, 162, 78, 2.5)}
+        {pop(274, 100, 3, <><circle r={20} fill={C.lime} /><path d={tick} {...S} stroke="var(--ink)" strokeWidth={4} /></>)}
+        {pop(238, 44, 0.7, <text textAnchor="middle" y={10} fontSize={30} fontWeight={800} fill={C.teal}>?</text>)}
+        {pop(46, 178, 0.9, <text textAnchor="middle" y={10} fontSize={24} fontWeight={800} fill={C.magenta}>?</text>)}
+      </>
+    ),
+  },
   /* ---------- Journal: 2D or 3D ---------- */
   "compare-2d-3d": {
     w: 640,
@@ -472,7 +487,7 @@ const ART: Record<string, Entry> = {
       </>
     ),
   },
-  questions: {
+  "three-questions": {
     art: (
       <>
         {[0, 1, 2].map((i) => (

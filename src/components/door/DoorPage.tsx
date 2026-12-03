@@ -1,3 +1,4 @@
+import { QuestionsArt } from "@/components/QuestionsArt";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getDoor, type DoorSlug } from "@/content/doors";
@@ -111,7 +112,10 @@ export function DoorPage({ slug }: { slug: DoorSlug }) {
 
       <section className="above bg-paper-2">
         <div className="wrap grid gap-10 py-24 md:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)] md:py-32">
-          <h2 className="display display-lg">Questions</h2>
+          <div>
+            <h2 className="display display-lg">Questions</h2>
+            <QuestionsArt className="mt-8" />
+          </div>
           <dl className="grid gap-10">
             {door.questions.map((item) => (
               <div key={item.q}>

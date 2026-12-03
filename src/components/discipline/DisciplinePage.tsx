@@ -136,9 +136,11 @@ export function DisciplinePage({ slug }: { slug: DisciplineSlug }) {
             data-rise-group
             className="wrap grid gap-10 py-24 md:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)] md:py-32"
           >
-            <h2 data-rise className="display display-lg">
-              Questions
-            </h2>
+            <div data-rise>
+              <h2 className="display display-lg">Questions</h2>
+              {/* The same drawing as QuestionsArt; this page already plays its drawings. */}
+              <Drawing name="questions" className="mt-8 max-w-[22rem]" />
+            </div>
             <dl className="grid gap-10">
               {d.questions.map((item) => (
                 <div key={item.q} data-rise>

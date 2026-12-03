@@ -323,3 +323,10 @@ test("the 2D or 3D article is illustrated: a comparison drawing and one per sect
   await expect(page.locator('main:visible svg[data-loop="compare-2d-3d"]')).toBeVisible();
   await expect(page.locator("main:visible article section svg[data-loop]")).toHaveCount(5);
 });
+
+test("every Questions section carries the same drawing", async ({ page }) => {
+  for (const path of ["/", "/2d-animation", "/explainer-videos", "/animation-studio-houston"]) {
+    await page.goto(path);
+    await expect(page.locator('main:visible svg[data-loop="questions"]')).toHaveCount(1);
+  }
+});

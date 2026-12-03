@@ -154,7 +154,7 @@ export const articles: Article[] = [
       },
       {
         heading: "Three questions that settle it",
-        art: "questions",
+        art: "three-questions",
         list: [
           "Does the audience need to see the real shape of something? If yes, 3D.",
           "Do you already have CAD models? If yes, 3D starts cheaper than you might think.",

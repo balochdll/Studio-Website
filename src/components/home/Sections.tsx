@@ -1,3 +1,4 @@
+import { QuestionsArt } from "@/components/QuestionsArt";
 import { jsonLd } from "@/lib/seo";
 import { doors } from "@/content/doors";
 import { questions } from "@/content/questions";
@@ -123,9 +124,12 @@ export function Questions() {
   return (
     <section className="above bg-paper" aria-labelledby="questions-title">
       <div className="wrap grid gap-10 py-24 md:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)] md:py-32">
-        <h2 id="questions-title" className="display display-lg">
-          Questions
-        </h2>
+        <div>
+          <h2 id="questions-title" className="display display-lg">
+            Questions
+          </h2>
+          <QuestionsArt className="mt-8" />
+        </div>
         <div className="grid">
           {questions.map((item) => (
             <details
