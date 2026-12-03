@@ -36,6 +36,8 @@ export function useStage(key: StageKey, { section, stage, onFrame, unpinnedProgr
     scene.reducedMotion = prefersReducedMotion();
     const id = Symbol(key);
     let scroll = 0;
+    // Declared before the scroll trigger: its first update can arrive while it is being created.
+    let unpinned = false;
     const trigger = scene.reducedMotion
       ? null
       : ScrollTrigger.create({
@@ -50,7 +52,6 @@ export function useStage(key: StageKey, { section, stage, onFrame, unpinnedProgr
     // Pinning only works if everything fits on one screen. Measure the copy in its pinned form;
     // if it is too tall for this window, un-pin the section (see [data-unpinned] in globals.css).
     const copy = stageEl.querySelector<HTMLElement>("[data-stage-copy]");
-    let unpinned = false;
     const measure = () => {
       if (!copy || scene.reducedMotion) return;
       sectionEl.removeAttribute("data-unpinned");

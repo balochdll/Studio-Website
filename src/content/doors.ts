@@ -16,6 +16,13 @@ export type Door = {
   on: "ink" | "paper";
   headline: string;
   summary: string;
+  /** A plain statement of what this is, who it is for and what it costs, shown under the hero. */
+  brief: string;
+  /** Related pages, linked under that statement. */
+  links: { href: string; label: string }[];
+  /** Films from the Work page shown on this page, by slug, under this heading. Only cleared films appear. */
+  filmsTitle?: string;
+  films?: string[];
   steps: { title: string; body: string }[];
   questions: { q: string; a: string }[];
   /** Phrases the page must never use. Checked by a test. */
@@ -30,9 +37,14 @@ const allDoors: Door[] = [
     slug: "explainer-videos",
     nav: "Explainers",
     audience: "Startups and product teams",
-    metaTitle: "Explainer video production for products and processes",
+    metaTitle: "Animated explainer video production",
     metaDescription:
-      "Animated explainer videos for startups and product teams. Script first, then storyboard, design and animation in 2D, 3D or motion graphics. Projects start at $5,000.",
+      "Animated explainer videos for startups and product teams. We write the script with you, then storyboard and animate in 2D, 3D or motion graphics.",
+    brief:
+      "An explainer video is a short animated film that makes a product or process clear in a minute or two. Keach Studio in Houston makes them for startups and product teams: the script is written with you and approved before anything is drawn, then come the storyboard and style frames, animation in 2D, 3D or motion graphics, and voice-over, music and delivery in sizes for your site, sales deck and social. You do not need to bring a script. Projects start at $5,000, with a fixed price before work starts.",
+    links: [{ href: "/2d-animation", label: "2D animation" }, { href: "/3d-animation", label: "3D animation" }, { href: "/motion-graphics", label: "Motion graphics" }, { href: "/journal/2d-or-3d-animation", label: "Choosing between 2D and 3D" }, { href: "/journal/what-does-an-animated-video-cost", label: "What moves the price" }],
+    filmsTitle: "Explainers we have made",
+    films: ["erp-explainer", "smart-meter-explainer", "property-platform-explainer", "pellet-stove-explainer", "flexible-office-explainer", "frame-by-frame-explainer"],
     color: "var(--orange)",
     on: "ink",
     headline: "Explainer videos for products that take a paragraph to describe",
@@ -57,9 +69,14 @@ const allDoors: Door[] = [
     slug: "agency-partners",
     nav: "Agencies",
     audience: "Advertisers and agencies",
-    metaTitle: "Animation production partner for agencies",
+    metaTitle: "White-label animation studio for agencies",
     metaDescription:
-      "A production partner for advertisers and agencies: 2D, 3D, cel and motion graphics animation made to your boards and your schedule.",
+      "A white-label production partner for advertisers and agencies: 2D, 3D, cel and motion graphics animation made to your boards and your schedule.",
+    brief:
+      "Keach Studio is a white-label animation production partner for advertisers and agencies. It produces 2D, 3D, hand-drawn cel, character and motion graphics animation from your boards and to your schedule, with style frames and a motion test before full production. Your agency stays the client contact: the studio does not contact your client unless asked, hands over the source files, and does not show the work in its portfolio without permission. It signs an NDA before you send anything. Projects start at $5,000.",
+    links: [{ href: "/character-and-cel-animation", label: "Character and cel animation" }, { href: "/motion-graphics", label: "Motion graphics" }, { href: "/2d-animation", label: "2D animation" }, { href: "/3d-animation", label: "3D animation" }, { href: "/journal/how-long-does-animation-take", label: "Where the time goes" }],
+    filmsTitle: "Campaign films we have made",
+    films: ["finance-platform-campaign-1", "jelly-commercial", "smartwatch-billboard-spot", "game-launch-trailer", "animated-music-video", "ad-analytics-campaign"],
     color: "var(--magenta-deep)",
     on: "paper",
     headline: "Your boards, your client, our animators",
@@ -87,10 +104,15 @@ const allDoors: Door[] = [
     audience: "Manufacturers and heavy industry",
     metaTitle: "Industrial 3D animation for manufacturers",
     metaDescription:
-      "3D product and process animation for manufacturers and heavy industry. We model equipment from your CAD and drawings and show how it works inside.",
+      "Industrial 3D animation for manufacturers and heavy industry: equipment modelled from your CAD, drawings or photos and animated to show how it works inside.",
+    brief:
+      "Industrial 3D animation shows how equipment and processes work where a camera cannot go. Keach Studio in Houston models machinery from your CAD, drawings or photographs, then animates the mechanism so buyers, operators and trainees can see inside it. Your engineers check a shot-by-shot storyboard before modelling starts. Without clean CAD, the studio models from drawings and measurements, which takes longer, and the quote says so. It signs an NDA before files are sent. Projects start at $5,000.",
+    links: [{ href: "/3d-animation", label: "3D animation" }, { href: "/product-animation", label: "Exploded views and cutaways" }, { href: "/journal/how-long-does-animation-take", label: "Where the time goes" }, { href: "/journal/what-does-an-animated-video-cost", label: "What moves the price" }],
+    filmsTitle: "Mechanisms we have animated",
+    films: ["pellet-stove-explainer", "medical-device-film", "surgical-instrument-film"],
     color: "var(--teal)",
     on: "ink",
-    headline: "3D animation for equipment nobody can film inside",
+    headline: "Industrial 3D animation for equipment nobody can film inside",
     summary:
       "A camera cannot go inside a running pump, down a well or through a production line. We model your equipment in 3D from your CAD, drawings or photographs and animate how it works, so buyers, operators and trainees can see it.",
     steps: [
@@ -112,9 +134,12 @@ const allDoors: Door[] = [
     slug: "legal-animation",
     nav: "Legal",
     audience: "Law firms",
-    metaTitle: "Legal animation for trial and mediation",
+    metaTitle: "Legal and trial animation for law firms",
     metaDescription:
-      "Animation for law firms: visuals of events, mechanisms and injuries built from the case record and your retained expert's analysis, for trial, mediation and demand packages.",
+      "Illustrative animation for law firms, built from the case record and your retained expert's analysis, for trial, mediation and demand packages.",
+    brief:
+      "Legal animation, as Keach Studio makes it, is illustrative animation for trial, mediation, demand packages and depositions. It is a visual of what a witness or retained expert describes, built from the case record. It is not a simulation, which is an engineering calculation, but if your expert produces one the studio can visualise its output. Each shot is storyboarded so the expert can check it before animation begins, and a source list records where every position, speed and time came from. Whether an animation is admitted is the court's decision. The studio is an animation studio, not a forensic firm.",
+    links: [{ href: "/journal/how-legal-animation-is-prepared", label: "How a legal animation is prepared" }, { href: "/3d-animation", label: "3D animation" }, { href: "/journal/what-does-an-animated-video-cost", label: "What moves the price" }],
     color: "var(--blue)",
     on: "ink",
     headline: "Legal animation built from the record and your expert",

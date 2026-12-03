@@ -130,7 +130,7 @@ export const articles: Article[] = [
     slug: "2d-or-3d-animation",
     title: "2D or 3D animation: which does your film need?",
     description:
-      "How to choose between 2D and 3D animation: what each is good at, what each costs in time, and when to mix them.",
+      "How to choose between 2D and 3D animation: what each is good at, how long each takes to make, and when a film should mix the two.",
     published: "2026-12-01",
     intro: "The choice between 2D and 3D is about your subject, not about which looks more impressive. Here is how we decide.",
     blocks: [
@@ -177,7 +177,7 @@ export const articles: Article[] = [
     slug: "how-legal-animation-is-prepared",
     title: "How a legal animation is prepared",
     description:
-      "How an animation for trial or mediation is built from the case record and the retained expert's analysis, and what attorneys should have ready before commissioning one.",
+      "How an animation for trial or mediation is built from the case record and the retained expert's analysis, and what attorneys should have ready first.",
     published: "2026-12-01",
     intro: "An animation made for litigation is built differently from a marketing film. Its job is to show what a witness or expert will say, and nothing more. This is how we approach one. It is a description of our process, not legal advice.",
     blocks: [

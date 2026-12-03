@@ -106,3 +106,32 @@ discipline page show 27 films from the studio's "Animation Portfolio" Drive fold
   films to a video host (Mux or similar) and keep only stills and loops here.
 - Preview uncleared films locally with `NEXT_PUBLIC_WORK_PREVIEW=1 npm run dev`. Never set
   that variable on the live site.
+
+## Search and AI visibility (audited 3 December 2026)
+
+Built into the site:
+
+- Every page has its own title, description, canonical address, sharing image and site icon.
+- Structured data on every page: the studio (organisation and local business as one entity, with the team), the website, the page and its breadcrumb trail; a `Service` on each service and buyer page; an `Article` on each journal piece; a `VideoObject` for every film shown on a page.
+- `robots.txt` (after launch) welcomes every crawler and names the AI search and training crawlers. `/llms.txt` is generated from the site's own content.
+- Each service and buyer page opens with an "In brief" statement written to be quoted on its own, with links to related pages and articles.
+- Film stills load only as they near the screen, and the 3D library loads only on pages that have a 3D scene.
+
+Nothing is indexed until `launched` is set to `true` in `src/content/site.ts`.
+
+To do at launch, in this order:
+
+1. Settle the final phone number (the 866 number is interim) and business hours. Every listing must match the site exactly.
+2. Decide whether clients can visit 5906 Jessamine St. If not, the Google Business Profile must be a service-area listing with the address hidden.
+3. Set `launched: true`, deploy on keachstudio.com, and check `https://keachstudio.com/robots.txt` lists the sitemap.
+4. Google Search Console and Bing Webmaster Tools: verify the domain and submit `/sitemap.xml`.
+5. Google Business Profile, then Bing Places (import from Google), then Apple Business Connect.
+6. Profiles: LinkedIn company page, YouTube or Vimeo channel carrying the films. Then add their addresses as `sameAs` on `organizationSchema` in `src/lib/seo.ts`, with `geo` coordinates from the verified Google pin.
+7. Directory listings, which hold most of page one for broad terms such as "explainer video company": Clutch first, then DesignRush, The Manifest, Sortlist, GoodFirms.
+
+Still needed from the studio (nothing was invented to fill these):
+
+- A privacy policy and terms. The brief form collects personal details, and neither page exists yet.
+- Team photographs and short biographies, and who wrote each journal article.
+- The date each film was first released, if known. Until then each film carries the date it went up on this site (`WORK_PUBLISHED` in `src/content/work.ts`).
+- Industrial or legal films that may be shown, and client names or testimonials where permission exists.

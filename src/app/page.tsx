@@ -1,13 +1,25 @@
+import { PageSchema } from "@/components/PageSchema";
 import { Hero } from "@/components/home/Hero";
 import { Doors } from "@/components/home/Doors";
 import { Disciplines } from "@/components/home/Disciplines";
 import { Process } from "@/components/home/Process";
-import { Close, Cost, Demonstration, Questions, Studio } from "@/components/home/Sections";
+import {
+  Close,
+  Cost,
+  Demonstration,
+  Questions,
+  Studio,
+} from "@/components/home/Sections";
 import { WorkReel } from "@/components/work/WorkReel";
 import { shownWork } from "@/content/work";
 import { HOME_DESCRIPTION, HOME_TITLE, pageMeta } from "@/lib/seo";
 
-export const metadata = pageMeta({ title: HOME_TITLE, description: HOME_DESCRIPTION, path: "/", absoluteTitle: true });
+export const metadata = pageMeta({
+  title: HOME_TITLE,
+  description: HOME_DESCRIPTION,
+  path: "/",
+  absoluteTitle: true,
+});
 
 /**
  * Homepage, in the order set by the design: hero, the four doors, the work strip
@@ -29,6 +41,12 @@ export default function Home() {
       <Cost />
       <Questions />
       <Close />
+      <PageSchema
+        path="/"
+        name={HOME_TITLE}
+        description={HOME_DESCRIPTION}
+        films={shownWork.slice(0, 8)}
+      />
     </>
   );
 }

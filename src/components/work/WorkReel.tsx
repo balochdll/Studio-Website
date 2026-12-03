@@ -29,22 +29,35 @@ export function WorkReel({ items }: { items: WorkItem[] }) {
   if (items.length === 0) return null;
   const row = (copy: boolean) =>
     items.map((item) => (
-      <li key={`${item.slug}${copy ? "-copy" : ""}`} aria-hidden={copy || undefined} className="w-[min(78vw,30rem)] shrink-0">
+      <li
+        key={`${item.slug}${copy ? "-copy" : ""}`}
+        aria-hidden={copy || undefined}
+        className="w-[min(78vw,30rem)] shrink-0"
+      >
         <TransitionLink
           href="/work"
           tabIndex={copy ? -1 : undefined}
           className="group relative block aspect-video overflow-hidden rounded-2xl bg-black"
         >
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={`/work/${item.slug}/poster.jpg`}
+            alt=""
+            width={960}
+            height={540}
+            loading="lazy"
+            decoding="async"
+            className={`absolute inset-0 h-full w-full ${item.aspect < 1.6 ? "object-contain" : "object-cover"}`}
+          />
           <video
             muted
             loop
             playsInline
             preload="none"
-            poster={`/work/${item.slug}/poster.jpg`}
             src={`/work/${item.slug}/preview.mp4`}
             aria-hidden="true"
             tabIndex={-1}
-            className={`h-full w-full transition-transform duration-700 ease-out group-hover:scale-[1.04] ${item.aspect < 1.6 ? "object-contain" : "object-cover"}`}
+            className={`relative h-full w-full transition-transform duration-700 ease-out group-hover:scale-[1.04] ${item.aspect < 1.6 ? "object-contain" : "object-cover"}`}
           />
           <span className="small absolute inset-x-0 bottom-0 bg-gradient-to-t from-ink/90 to-transparent p-4 pt-12 font-semibold">
             {item.title}
@@ -54,7 +67,11 @@ export function WorkReel({ items }: { items: WorkItem[] }) {
     ));
 
   return (
-    <section ref={root} className="on-ink above overflow-hidden bg-ink py-24 text-paper md:py-32" aria-labelledby="work-reel-title">
+    <section
+      ref={root}
+      className="on-ink above overflow-hidden bg-ink py-24 text-paper md:py-32"
+      aria-labelledby="work-reel-title"
+    >
       <div className="wrap flex flex-wrap items-end justify-between gap-6">
         <h2 id="work-reel-title" className="display display-lg max-w-[12ch]">
           Films we have made

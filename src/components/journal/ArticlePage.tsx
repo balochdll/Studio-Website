@@ -1,3 +1,4 @@
+import { PageSchema } from "@/components/PageSchema";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getArticle } from "@/content/journal";
@@ -8,10 +9,21 @@ import { TransitionLink } from "@/components/transition/TransitionLink";
 
 export function articleMetadata(slug: string): Metadata {
   const a = getArticle(slug);
-  return a ? pageMeta({ title: a.title, description: a.description, path: `/journal/${a.slug}`, type: "article" }) : {};
+  return a
+    ? pageMeta({
+        title: a.title,
+        description: a.description,
+        path: `/journal/${a.slug}`,
+        type: "article",
+      })
+    : {};
 }
 
-const dateText = (iso: string) => new Intl.DateTimeFormat("en-US", { dateStyle: "long", timeZone: "UTC" }).format(new Date(`${iso}T00:00:00Z`));
+const dateText = (iso: string) =>
+  new Intl.DateTimeFormat("en-US", {
+    dateStyle: "long",
+    timeZone: "UTC",
+  }).format(new Date(`${iso}T00:00:00Z`));
 
 export function ArticlePage({ slug }: { slug: string }) {
   const a = getArticle(slug);
@@ -24,8 +36,19 @@ export function ArticlePage({ slug }: { slug: string }) {
     datePublished: a.published,
     dateModified: a.published,
     image: `${site.url}/opengraph-image`,
-    author: { "@type": "Organization", "@id": `${site.url}/#organization`, name: site.name, url: site.url },
-    publisher: { "@type": "Organization", "@id": `${site.url}/#organization`, name: site.name, url: site.url },
+    "@id": `${site.url}/journal/${a.slug}#article`,
+    author: {
+      "@type": "Organization",
+      "@id": `${site.url}/#organization`,
+      name: site.name,
+      url: site.url,
+    },
+    publisher: {
+      "@type": "Organization",
+      "@id": `${site.url}/#organization`,
+      name: site.name,
+      url: site.url,
+    },
     mainEntityOfPage: `${site.url}/journal/${a.slug}`,
   };
   return (
@@ -46,7 +69,9 @@ export function ArticlePage({ slug }: { slug: string }) {
         {a.blocks.map((b, i) => (
           <section key={i} className="grid gap-4">
             {b.heading && <h2 className="display display-md">{b.heading}</h2>}
-            {b.paragraphs?.map((p, n) => <p key={n}>{p}</p>)}
+            {b.paragraphs?.map((p, n) => (
+              <p key={n}>{p}</p>
+            ))}
             {b.list && (
               <ul className="grid list-disc gap-2 pl-6">
                 {b.list.map((item, n) => (
@@ -72,7 +97,16 @@ export function ArticlePage({ slug }: { slug: string }) {
           </div>
         </aside>
       </div>
-      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(schema)} />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={jsonLd(schema)}
+      />
+      <PageSchema
+        path={`/journal/${a.slug}`}
+        name={a.title}
+        description={a.description}
+        crumbs={[{ name: "Journal", path: "/journal" }]}
+      />
     </article>
   );
 }

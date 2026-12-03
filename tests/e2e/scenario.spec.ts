@@ -46,6 +46,8 @@ test.describe("reduced motion", () => {
     await page.goto("/legal-animation");
     const bodies = section(page).locator("ol li p");
     for (let i = 0; i < 3; i++) await expect(bodies.nth(i)).toBeVisible();
+    // The readout is filled in as the section nears the screen.
+    await section(page).scrollIntoViewIfNeeded();
     await expect.poll(async () => (await readout(page))[0]).toBe(3);
   });
 });

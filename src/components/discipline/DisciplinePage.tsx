@@ -1,10 +1,13 @@
+import { PageSchema } from "@/components/PageSchema";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getDiscipline, type DisciplineSlug } from "@/content/disciplines";
 import { doors } from "@/content/doors";
 import { bookCallHref, site } from "@/content/site";
-import { pageMeta } from "@/lib/seo";
+import { jsonLd, pageMeta, serviceSchema } from "@/lib/seo";
 import { Button } from "@/components/ui/Button";
+import { InBrief } from "@/components/InBrief";
+import { RiseGroups } from "@/components/ui/RiseGroups";
 import { RevealText } from "@/components/ui/RevealText";
 import { TransitionLink } from "@/components/transition/TransitionLink";
 import { DisciplineHero } from "./DisciplineHero";
@@ -25,7 +28,13 @@ const PROCESS_NAME: Record<DisciplineSlug, string> = {
 
 export function disciplineMetadata(slug: DisciplineSlug): Metadata {
   const d = getDiscipline(slug);
-  return d ? pageMeta({ title: d.metaTitle, description: d.metaDescription, path: `/${d.slug}` }) : {};
+  return d
+    ? pageMeta({
+        title: d.metaTitle,
+        description: d.metaDescription,
+        path: `/${d.slug}`,
+      })
+    : {};
 }
 
 export function DisciplinePage({ slug }: { slug: DisciplineSlug }) {
@@ -33,20 +42,11 @@ export function DisciplinePage({ slug }: { slug: DisciplineSlug }) {
   if (!d) notFound();
   const films = shownWork.filter((w) => w.discipline === d.slug);
   const related = doors.filter((door) => d.doors.includes(door.slug));
-  const schema = {
-    "@context": "https://schema.org",
-    "@type": "Service",
+  const schema = serviceSchema({
     name: d.name,
-    serviceType: d.name,
     description: d.metaDescription,
-    provider: {
-      "@type": "Organization",
-      "@id": `${site.url}/#organization`,
-      name: site.name,
-      telephone: site.phone,
-      address: { "@type": "PostalAddress", streetAddress: site.address[0], addressLocality: site.city, addressRegion: "TX", postalCode: "77081", addressCountry: "US" },
-    },
-  };
+    path: `/${d.slug}`,
+  });
 
   return (
     <>
@@ -64,90 +64,154 @@ export function DisciplinePage({ slug }: { slug: DisciplineSlug }) {
         </div>
       </DisciplineHero>
 
-      <section className={`above ${d.on === "paper" ? "on-ink" : ""}`} style={{ background: d.color, color: d.on === "ink" ? "var(--ink)" : "var(--paper)" }}>
-        <div className="wrap py-24 md:py-32">
-          <h2 className="display display-lg">What it is good for</h2>
-          <ul className="mt-12 grid gap-x-10 gap-y-10 md:grid-cols-2 xl:grid-cols-4">
-            {d.goodFor.map((g) => (
-              <li key={g.title} className="border-t-[3px] border-current pt-4">
-                <h3 className="display display-md">{g.title}</h3>
-                <p className="mt-3 max-w-[34ch]">{g.body}</p>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
-
-      {d.slug === "character-and-cel-animation" && <CelStage />}
-      <ProcessSection title={`How a ${PROCESS_NAME[d.slug]} project runs`} intro={serviceProcessIntro} steps={processFor(d.slug)} look={d.slug} />
-      {d.slug === "3d-animation" && <AssetStages />}
-
-      {films.length > 0 && (
-        <section className="above bg-paper-2">
-          <div className="wrap py-24 md:py-32">
-            <div className="mb-12 flex flex-wrap items-end justify-between gap-6">
-              <h2 className="display display-lg max-w-[14ch]">{d.name} we have made</h2>
-              <Button href="/work" variant="secondary">
-                See all the work
-              </Button>
-            </div>
-            <WorkGallery items={films} />
-          </div>
-        </section>
-      )}
-
-      <section className="above bg-paper">
-        <div className="wrap grid gap-10 py-24 md:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)] md:py-32">
-          <h2 className="display display-lg">Questions</h2>
-          <dl className="grid gap-10">
-            {d.questions.map((item) => (
-              <div key={item.q}>
-                <dt className="display display-md">{item.q}</dt>
-                <dd className="mt-3 max-w-[60ch]">{item.a}</dd>
+      <RiseGroups>
+        <InBrief text={d.brief} links={d.links} />
+        {films.length > 0 && (
+          <section className="above bg-paper-2" data-rise-group>
+            <div className="wrap py-24 md:py-32">
+              <div
+                data-rise
+                className="mb-12 flex flex-wrap items-end justify-between gap-6"
+              >
+                <h2 className="display display-lg max-w-[14ch]">
+                  {d.name} we have made
+                </h2>
+                <Button href="/work" variant="secondary">
+                  See all the work
+                </Button>
               </div>
-            ))}
-          </dl>
-        </div>
-      </section>
+              <div data-rise>
+                <WorkGallery items={films} autoplay />
+              </div>
+            </div>
+          </section>
+        )}
 
-      {related.length > 0 && (
-        <section className="above bg-paper-2">
-          <div className="wrap py-24 md:py-28">
-            <h2 className="display display-lg max-w-[14ch]">Who usually asks for it</h2>
-            <ul className="mt-10 grid gap-3 md:grid-cols-2">
-              {related.map((door) => (
-                <li key={door.slug}>
-                  <TransitionLink
-                    href={`/${door.slug}`}
-                    color={door.color}
-                    className="block h-full rounded-2xl p-6 transition-transform duration-300 hover:-translate-y-1"
-                    style={{ background: door.color, color: door.on === "ink" ? "var(--ink)" : "var(--paper)" }}
+        <section
+          data-rise-group
+          className={`above ${d.on === "paper" ? "on-ink" : ""}`}
+          style={{
+            background: d.color,
+            color: d.on === "ink" ? "var(--ink)" : "var(--paper)",
+          }}
+        >
+          <div className="wrap py-24 md:py-32">
+            <h2 data-rise className="display display-lg">
+              What it is good for
+            </h2>
+            <ul className="mt-12 grid gap-x-10 gap-y-10 md:grid-cols-2 xl:grid-cols-4">
+              {d.goodFor.map((g, i) => (
+                <li
+                  key={g.title}
+                  data-rise
+                  className="border-t-[3px] border-current pt-4 transition-transform duration-300 hover:-translate-y-1.5"
+                >
+                  <span
+                    className="display tabular block text-[2.5rem] leading-none opacity-60"
+                    aria-hidden
                   >
-                    <span className="small block font-semibold">{door.audience}</span>
-                    <span className="display display-md mt-2 block max-w-[18ch]">{door.headline}</span>
-                  </TransitionLink>
+                    {String(i + 1).padStart(2, "0")}
+                  </span>
+                  <h3 className="display display-md mt-3">{g.title}</h3>
+                  <p className="mt-3 max-w-[34ch]">{g.body}</p>
                 </li>
               ))}
             </ul>
           </div>
         </section>
-      )}
 
-      <section className="on-ink above bg-ink text-paper">
-        <div className="wrap grid gap-8 py-24 md:grid-cols-2 md:py-32">
-          <h2 className="display display-lg max-w-[12ch]">Projects start at {site.startingPrice}</h2>
-          <div>
-            <p className="lede">Tell us what you need and when. You get a fixed price before any work begins.</p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <Button href="/start-a-project">Start a project</Button>
-              <Button href={bookCallHref()} variant="secondary">
-                Book a call
-              </Button>
+        {d.slug === "character-and-cel-animation" && <CelStage />}
+        <ProcessSection
+          title={`How a ${PROCESS_NAME[d.slug]} project runs`}
+          intro={serviceProcessIntro}
+          steps={processFor(d.slug)}
+          look={d.slug}
+        />
+        {d.slug === "3d-animation" && <AssetStages />}
+
+        <section className="above bg-paper">
+          <div
+            data-rise-group
+            className="wrap grid gap-10 py-24 md:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)] md:py-32"
+          >
+            <h2 data-rise className="display display-lg">
+              Questions
+            </h2>
+            <dl className="grid gap-10">
+              {d.questions.map((item) => (
+                <div key={item.q} data-rise>
+                  <dt className="display display-md">{item.q}</dt>
+                  <dd className="mt-3 max-w-[60ch]">{item.a}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        </section>
+
+        {related.length > 0 && (
+          <section className="above bg-paper-2" data-rise-group>
+            <div className="wrap py-24 md:py-28">
+              <h2 data-rise className="display display-lg max-w-[14ch]">
+                Who usually asks for it
+              </h2>
+              <ul className="mt-10 grid gap-3 md:grid-cols-2">
+                {related.map((door) => (
+                  <li key={door.slug} data-rise>
+                    <TransitionLink
+                      href={`/${door.slug}`}
+                      color={door.color}
+                      className="block h-full rounded-2xl p-6 transition-transform duration-300 hover:-translate-y-1"
+                      style={{
+                        background: door.color,
+                        color:
+                          door.on === "ink" ? "var(--ink)" : "var(--paper)",
+                      }}
+                    >
+                      <span className="small block font-semibold">
+                        {door.audience}
+                      </span>
+                      <span className="display display-md mt-2 block max-w-[18ch]">
+                        {door.headline}
+                      </span>
+                    </TransitionLink>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </section>
+        )}
+
+        <section className="on-ink above bg-ink text-paper">
+          <div className="wrap grid gap-8 py-24 md:grid-cols-2 md:py-32">
+            <h2 className="display display-lg max-w-[12ch]">
+              Projects start at {site.startingPrice}
+            </h2>
+            <div>
+              <p className="lede">
+                Tell us what you need and when. You get a fixed price before any
+                work begins.
+              </p>
+              <div className="mt-8 flex flex-wrap gap-3">
+                <Button href="/start-a-project">Start a project</Button>
+                <Button href={bookCallHref()} variant="secondary">
+                  Book a call
+                </Button>
+              </div>
             </div>
           </div>
-        </div>
-      </section>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, "\\u003c") }} />
+        </section>
+      </RiseGroups>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={jsonLd(schema)}
+      />
+      <PageSchema
+        path={`/${d.slug}`}
+        name={d.metaTitle}
+        description={d.metaDescription}
+        crumbs={[{ name: "Services", path: "/services" }]}
+        films={films}
+      />
     </>
   );
 }

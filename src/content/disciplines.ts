@@ -20,6 +20,10 @@ export type Discipline = {
   explode: number;
   headline: string;
   summary: string;
+  /** A plain statement of what this is, who it is for and what it costs, shown under the hero. */
+  brief: string;
+  /** Related pages, linked under that statement. */
+  links: { href: string; label: string }[];
   goodFor: { title: string; body: string }[];
   questions: { q: string; a: string }[];
   /** Buyer pages this discipline most often serves. */
@@ -36,9 +40,12 @@ export const disciplines: Discipline[] = [
   {
     slug: "2d-animation",
     name: "2D animation",
-    metaTitle: "2D animation services for explainers, products and campaigns",
+    metaTitle: "2D animation services for brands and products",
     metaDescription:
-      "2D animation from Keach Studio in Houston: explainer videos, product films, campaign spots and training films. Projects start at $5,000.",
+      "2D animation services from Keach Studio: designed scenes and characters for product stories, campaign spots and training films. Projects start at $5,000.",
+    brief:
+      "2D animation uses designed shapes and characters rather than 3D models, which makes it the clearest way to show subjects with no physical shape: software, services, processes and stories. Keach Studio in Houston uses it for explainer videos, product and feature films, campaign and social spots, and training films. Because nothing has to be modelled or rendered, 2D is usually cheaper than 3D. Most projects take one to three months, with a short 2D explainer at the quick end, and projects start at $5,000.",
+    links: [{ href: "/explainer-videos", label: "Animated explainer videos" }, { href: "/journal/2d-or-3d-animation", label: "Choosing between 2D and 3D" }, { href: "/journal/what-does-an-animated-video-cost", label: "What moves the price" }],
     color: "var(--orange)",
     on: "ink",
     medium: 2,
@@ -63,9 +70,12 @@ export const disciplines: Discipline[] = [
   {
     slug: "3d-animation",
     name: "3D animation",
-    metaTitle: "3D animation services for products, equipment and processes",
+    metaTitle: "3D animation services and 3D modelling",
     metaDescription:
-      "3D animation from Keach Studio in Houston: products, equipment, mechanisms and environments modelled, lit and animated. Projects start at $5,000.",
+      "3D animation and modelling from Keach Studio: objects, mechanisms, environments and characters built from CAD, drawings or photos, then lit and animated.",
+    brief:
+      "3D animation builds the subject as a model that is textured, lit, animated and rendered, so it can be shown from any angle, at any scale, inside and out. Keach Studio in Houston uses it for products and equipment, mechanisms and processes, environments, and characters. CAD files give exact shapes and sizes. Without them, the studio models from drawings, photographs and measurements, which takes longer. Detailed 3D work sits at the longer end of the usual one to three months. Projects start at $5,000.",
+    links: [{ href: "/product-animation", label: "Product animation" }, { href: "/industrial-3d-animation", label: "Industrial 3D animation" }, { href: "/journal/2d-or-3d-animation", label: "Choosing between 2D and 3D" }],
     color: "var(--teal)",
     on: "ink",
     medium: 3,
@@ -90,9 +100,12 @@ export const disciplines: Discipline[] = [
   {
     slug: "motion-graphics",
     name: "Motion graphics",
-    metaTitle: "Motion graphics for titles, interfaces and data",
+    metaTitle: "Motion graphics services: titles, UI and data",
     metaDescription:
-      "Motion graphics from Keach Studio in Houston: titles, idents, interface animation, animated charts and social cut-downs. Projects start at $5,000.",
+      "Motion graphics for titles, logo idents, interface animation and animated charts, matched to your brand guidelines and cut down for each social platform.",
+    brief:
+      "Motion graphics is the animation of type, shapes, charts and interfaces: the parts of a film that are information rather than story. Keach Studio in Houston makes titles and idents, interface animation that shows an app or dashboard working, animated charts that build in the order you want them read, and social cut-downs sized for each platform. It matches type, colour and motion to your brand guidelines. Projects start at $5,000.",
+    links: [{ href: "/explainer-videos", label: "Animated explainer videos" }, { href: "/agency-partners", label: "Animation for agencies" }, { href: "/journal/what-does-an-animated-video-cost", label: "What moves the price" }],
     color: "var(--blue)",
     on: "ink",
     medium: 2,
@@ -117,9 +130,12 @@ export const disciplines: Discipline[] = [
   {
     slug: "character-and-cel-animation",
     name: "Character and cel animation",
-    metaTitle: "Cel animation studio for hand-drawn and character animation",
+    metaTitle: "Hand-drawn cel and character animation",
     metaDescription:
-      "Hand-drawn cel and character animation from Keach Studio in Houston, drawn frame by frame for spots, music videos and sequences inside longer films. Projects start at $5,000.",
+      "Hand-drawn cel and character animation, drawn frame by frame for spots, music videos and sequences inside longer films. Projects start at $5,000.",
+    brief:
+      "Cel animation is hand-drawn animation in which every frame is a new drawing, typically twelve for each second of film. It is the slowest and most expressive way to animate, used when a character has to act. Keach Studio in Houston draws characters and mascots, hand-drawn commercials and music videos, drawn sequences inside longer 2D or live-action films, and storyboards and animatics. Hand-drawn character work sits at the longer end of the usual one to three months. Projects start at $5,000.",
+    links: [{ href: "/agency-partners", label: "Animation for agencies" }, { href: "/2d-animation", label: "2D animation" }, { href: "/journal/how-long-does-animation-take", label: "Where the time goes" }],
     color: "var(--magenta-deep)",
     on: "paper",
     medium: 1,
@@ -144,9 +160,12 @@ export const disciplines: Discipline[] = [
   {
     slug: "product-animation",
     name: "Product animation",
-    metaTitle: "Product animation: exploded views, cutaways and launch films",
+    metaTitle: "3D product animation and exploded views",
     metaDescription:
-      "Product animation from Keach Studio in Houston: exploded views, cutaways, assembly sequences and launch films in 3D. Projects start at $5,000.",
+      "3D product animation: exploded views, cutaways, assembly steps and launch films, built from your CAD or a prototype so the film can be ready for launch.",
+    brief:
+      "Product animation shows what is inside a product and how it works, which a photograph cannot. Keach Studio in Houston makes exploded views, cutaways, assembly and installation sequences, and launch films in 3D, working from CAD, drawings or a prototype, so the film can be ready before the product ships. The time a project takes depends mostly on how many parts must be modelled. Projects start at $5,000.",
+    links: [{ href: "/3d-animation", label: "3D animation" }, { href: "/industrial-3d-animation", label: "Industrial 3D animation" }, { href: "/journal/what-does-an-animated-video-cost", label: "What moves the price" }],
     color: "var(--lime)",
     on: "ink",
     medium: 3,

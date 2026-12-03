@@ -4,9 +4,15 @@ import { SmoothScroll } from "@/components/SmoothScroll";
 import { TransitionProvider } from "@/components/transition/TransitionProvider";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
-import { SiteCanvas } from "@/components/canvas/SiteCanvas";
+import { SiteCanvasLazy } from "@/components/canvas/SiteCanvasLazy";
 import { site } from "@/content/site";
-import { HOME_DESCRIPTION, HOME_TITLE, jsonLd, organizationSchema } from "@/lib/seo";
+import {
+  HOME_DESCRIPTION,
+  HOME_TITLE,
+  jsonLd,
+  organizationSchema,
+  websiteSchema,
+} from "@/lib/seo";
 
 const description = HOME_DESCRIPTION;
 
@@ -16,15 +22,25 @@ export const metadata: Metadata = {
   // and any page that forgets to set one do not claim to be the homepage.
   title: { default: HOME_TITLE, template: "%s | Keach Studio" },
   description,
-  openGraph: { title: HOME_TITLE, description, siteName: site.name, type: "website", locale: "en_US" },
+  openGraph: {
+    title: HOME_TITLE,
+    description,
+    siteName: site.name,
+    type: "website",
+    locale: "en_US",
+  },
   twitter: { card: "summary_large_image" },
   // Controlled by the launch switch in src/content/site.ts.
-  robots: site.launched ? { index: true, follow: true } : { index: false, follow: false },
+  robots: site.launched
+    ? { index: true, follow: true }
+    : { index: false, follow: false },
 };
 
 export const viewport: Viewport = { themeColor: "#f1f5f7" };
 
-export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+export default function RootLayout({
+  children,
+}: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en" data-canvas="pending" data-transition="idle">
       <head>
@@ -43,13 +59,22 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         </a>
         <TransitionProvider>
           <SmoothScroll>
-            <SiteCanvas />
+            <SiteCanvasLazy />
             <Header />
             <main id="content">{children}</main>
             <Footer />
           </SmoothScroll>
         </TransitionProvider>
-        <script type="application/ld+json" data-schema="organization" dangerouslySetInnerHTML={jsonLd(organizationSchema)} />
+        <script
+          type="application/ld+json"
+          data-schema="organization"
+          dangerouslySetInnerHTML={jsonLd(organizationSchema)}
+        />
+        <script
+          type="application/ld+json"
+          data-schema="website"
+          dangerouslySetInnerHTML={jsonLd(websiteSchema)}
+        />
       </body>
     </html>
   );

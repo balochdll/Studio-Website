@@ -1,3 +1,4 @@
+import { jsonLd } from "@/lib/seo";
 import { doors } from "@/content/doors";
 import { questions } from "@/content/questions";
 import { bookCallHref, site, team } from "@/content/site";
@@ -10,7 +11,10 @@ import { DoorGlyph } from "./DoorGlyph";
 /** The one demonstration that exists so far. Client projects replace it as they arrive. */
 export function Demonstration() {
   return (
-    <section className="on-ink above bg-ink text-paper" aria-labelledby="demo-title">
+    <section
+      className="on-ink above bg-ink text-paper"
+      aria-labelledby="demo-title"
+    >
       <div className="wrap grid items-center gap-10 py-24 md:grid-cols-2 md:py-32">
         <div>
           <DemoLabel className="text-lime" />
@@ -18,11 +22,14 @@ export function Demonstration() {
             Take a pump apart by scrolling
           </h2>
           <p className="lede mt-5">
-            A centrifugal pump, modelled for this site, that comes apart along its shaft and is then cut open to show
-            the impeller. It is the kind of film manufacturers ask for.
+            A centrifugal pump, modelled for this site, that comes apart along
+            its shaft and is then cut open to show the impeller. It is the kind
+            of film manufacturers ask for.
           </p>
           <div className="mt-8">
-            <Button href="/industrial-3d-animation">See the demonstration</Button>
+            <Button href="/industrial-3d-animation">
+              See the demonstration
+            </Button>
           </div>
         </div>
         <div className="mx-auto w-full max-w-[30rem] text-teal">
@@ -42,8 +49,9 @@ export function Studio() {
             A studio in {site.city}, working with clients everywhere
           </h2>
           <p className="lede mt-6">
-            Keach Studio is an animation studio based in {site.city}, Texas. We make 2D, 3D, hand-drawn and motion
-            graphics films for companies across the United States and abroad.
+            Keach Studio is an animation studio based in {site.city}, Texas. We
+            make 2D, 3D, hand-drawn and motion graphics films for companies
+            across the United States and abroad.
           </p>
           <address className="mt-6 not-italic">
             {site.address.map((line) => (
@@ -53,7 +61,10 @@ export function Studio() {
             ))}
           </address>
           <p className="mt-6">
-            <TransitionLink href="/animation-studio-houston" className="link font-semibold">
+            <TransitionLink
+              href="/animation-studio-houston"
+              className="link font-semibold"
+            >
               About the studio in Houston
             </TransitionLink>
           </p>
@@ -83,8 +94,9 @@ export function Cost() {
         </h2>
         <div>
           <p className="lede">
-            Length, style and how much has to be designed or modelled from scratch move the price. Tell us what you
-            need and you get a fixed price before any work begins.
+            Length, style and how much has to be designed or modelled from
+            scratch move the price. Tell us what you need and you get a fixed
+            price before any work begins.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
             <Button href="/start-a-project">Start a project</Button>
@@ -102,7 +114,11 @@ export function Questions() {
   const schema = {
     "@context": "https://schema.org",
     "@type": "FAQPage",
-    mainEntity: questions.map((item) => ({ "@type": "Question", name: item.q, acceptedAnswer: { "@type": "Answer", text: item.a } })),
+    mainEntity: questions.map((item) => ({
+      "@type": "Question",
+      name: item.q,
+      acceptedAnswer: { "@type": "Answer", text: item.a },
+    })),
   };
   return (
     <section className="above bg-paper" aria-labelledby="questions-title">
@@ -112,10 +128,16 @@ export function Questions() {
         </h2>
         <div className="grid">
           {questions.map((item) => (
-            <details key={item.q} className="group border-t-[3px] border-ink py-5">
+            <details
+              key={item.q}
+              className="group border-t-[3px] border-ink py-5"
+            >
               <summary className="display display-md flex cursor-pointer list-none items-start justify-between gap-6 [&::-webkit-details-marker]:hidden">
                 <span>{item.q}</span>
-                <span aria-hidden className="tabular shrink-0 transition-transform duration-300 group-open:rotate-45">
+                <span
+                  aria-hidden
+                  className="tabular shrink-0 transition-transform duration-300 group-open:rotate-45"
+                >
                   +
                 </span>
               </summary>
@@ -124,7 +146,10 @@ export function Questions() {
           ))}
         </div>
       </div>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, "\\u003c") }} />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={jsonLd(schema)}
+      />
     </section>
   );
 }
@@ -140,9 +165,15 @@ const DOOR_COLOR: Record<string, string> = {
 /** The first question of the brief, asked on the homepage. Each answer opens the form with it filled in. */
 export function Close() {
   const published = new Set(doors.map((d) => d.slug));
-  const options = BUYERS.filter((b) => b.id !== "legal" || published.has("legal-animation"));
+  const options = BUYERS.filter(
+    (b) => b.id !== "legal" || published.has("legal-animation"),
+  );
   return (
-    <section className="above" style={{ background: "var(--lime)" }} aria-labelledby="close-title">
+    <section
+      className="above"
+      style={{ background: "var(--lime)" }}
+      aria-labelledby="close-title"
+    >
       <div className="wrap py-24 md:py-32">
         <h2 id="close-title" className="display display-xl max-w-[12ch]">
           What do you need animated?
